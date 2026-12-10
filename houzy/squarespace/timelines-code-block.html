@@ -1,0 +1,257 @@
+<!-- Prime Five Real Home Timelines: paste this whole block into a Squarespace Code Block.
+     Photos: upload the 24 files from the "photos" folder (see SETUP.md). They are expected at /s/<file name>.
+     If your photos live somewhere else, change data-img below (keep the trailing slash). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Prime Five Real Home Timelines: everything is scoped under .pft so the theme is untouched. */
+.pft{--pft-ink:#1d211b;--pft-soft:#5b6157;--pft-sage:#6d7f63;--pft-sage-ink:#f4f5ef;--pft-brass:#b08d57;--pft-tile:#f1efe9;--pft-line:#dcdcd4;--pft-gutter:clamp(16px,5%,64px);
+  container-type:inline-size;color:var(--pft-ink);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;background:#fff;overflow:hidden}
+.pft *,.pft *::before,.pft *::after{box-sizing:border-box;min-width:0}
+.pft img{display:block;max-width:100%;height:auto;margin:0;border:0;border-radius:0;box-shadow:none}
+.pft p{margin:0 0 14px;max-width:62ch;font-size:16px;line-height:1.6;color:inherit}
+.pft ul,.pft ol{margin:0;padding:0;list-style:none}
+.pft li{margin:0;padding:0}
+.pft li::marker{content:none}
+.pft figure{margin:0;padding:0}
+.pft a{color:inherit}
+.pft :focus-visible{outline:3px solid var(--pft-brass);outline-offset:3px}
+.pft .pft-h1,.pft .pft-h2,.pft .pft-num{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;color:inherit;text-transform:none;margin:0 0 12px;padding:0;border:0}
+.pft .pft-h1{font-size:clamp(32px,5cqi,52px)}
+.pft .pft-h2{font-size:clamp(28px,3.6cqi,40px)}
+.pft .pft-band{padding:clamp(32px,6cqi,72px) var(--pft-gutter)}
+.pft .pft-wrap{max-width:1240px;margin:0 auto}
+
+/* drag wipe */
+.pft .pft-hero{position:relative}
+.pft .pft-wipe{position:relative;overflow:hidden;background:#222;aspect-ratio:3/2;width:100%;touch-action:pan-y}
+.pft .pft-wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pft .pft-old{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.pft .pft-bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--pft-brass);pointer-events:none}
+.pft .pft-knob{position:absolute;top:50%;left:var(--x,50%);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--pft-brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d211b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-5 6 5 6M15 6l5 6-5 6'/%3E%3C/svg%3E") center/26px no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none}
+.pft .pft-wipe input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:none;border:0}
+.pft .pft-wipe input:focus-visible~.pft-knob{outline:3px solid #fff;outline-offset:3px}
+.pft .pft-tag{position:absolute;top:14px;padding:6px 12px;font-size:14px;font-weight:600;line-height:1.3;background:rgba(255,255,255,.92);color:var(--pft-ink);pointer-events:none}
+.pft .pft-l{left:14px}
+.pft .pft-r{right:14px;background:var(--pft-brass)}
+.pft .pft-card{position:absolute;left:var(--pft-gutter);bottom:clamp(16px,4cqi,48px);max-width:min(480px,calc(100% - 32px));background:var(--pft-tile);padding:clamp(18px,2.4cqi,30px);border-top:6px solid var(--pft-brass)}
+.pft .pft-card p{color:var(--pft-soft);margin:0}
+
+/* label legend */
+.pft .pft-legend{background:var(--pft-sage);color:var(--pft-sage-ink)}
+.pft .pft-legend .pft-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4cqi,64px);align-items:start}
+.pft .pft-stages{display:grid;gap:10px}
+.pft .pft-stages li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
+.pft .pft-stages b{font-weight:600}
+
+/* projects */
+.pft .pft-proj{border-top:1px solid var(--pft-line)}
+.pft .pft-proj .pft-wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,4cqi,56px)}
+.pft .pft-num{font-size:clamp(72px,10cqi,128px);color:var(--pft-sage);margin:0}
+.pft .pft-street{font:600 18px/1.3 "Hanken Grotesk",system-ui,sans-serif;margin:4px 0 2px;padding:0;color:inherit;letter-spacing:0;text-transform:none}
+.pft .pft-kind{color:var(--pft-soft);font-size:15px;margin:0}
+.pft .pft-rail{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 18px;font-size:15px}
+.pft .pft-rail li{display:flex;align-items:center;gap:8px;color:var(--pft-soft)}
+.pft .pft-rail li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--pft-line);flex:none}
+.pft .pft-rail li.pft-on{color:var(--pft-ink);font-weight:500}
+.pft .pft-rail li.pft-on::before{background:var(--pft-brass);border-color:var(--pft-brass)}
+.pft .pft-views{position:relative;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.pft .pft-views>figure{flex:0 0 100%;scroll-snap-align:start}
+.pft .pft-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pft .pft-pair>div{position:relative}
+.pft .pft-pair img{aspect-ratio:3/2;width:100%;object-fit:cover}
+.pft figcaption{font-size:15px;color:var(--pft-soft);margin-top:10px}
+.pft .pft-controls{display:flex;align-items:center;gap:10px;margin-top:10px}
+.pft .pft-controls button{min-width:44px;height:44px;padding:0;border:1px solid var(--pft-line);border-radius:0;background:#fff;color:var(--pft-ink);font:20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none}
+.pft .pft-controls button:hover{border-color:var(--pft-brass);background:#fff;color:var(--pft-ink)}
+.pft .pft-controls span{font-size:15px;color:var(--pft-soft)}
+.pft .pft-note{font-size:15px;color:var(--pft-soft);border-left:3px solid var(--pft-brass);padding-left:12px;margin-top:14px}
+
+/* closing band */
+.pft .pft-cta{background:var(--pft-tile)}
+.pft .pft-cta .pft-wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+.pft .pft-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--pft-sage);color:var(--pft-sage-ink);text-decoration:none;font-weight:600;border:0;border-radius:0}
+.pft .pft-btn:hover,.pft .pft-btn:focus-visible{background:var(--pft-brass);color:var(--pft-ink)}
+
+/* narrow content areas and phones */
+@container (max-width: 760px){
+  .pft .pft-legend .pft-wrap,.pft .pft-proj .pft-wrap{grid-template-columns:minmax(0,1fr)}
+  .pft .pft-num{font-size:72px}
+  .pft .pft-card{position:static;max-width:none;border-top-width:4px}
+  .pft .pft-wipe{aspect-ratio:4/3}
+  .pft .pft-stages li{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+
+</style>
+<div class="pft" data-img="/s/">
+		
+		<header class="pft-hero">
+			<div class="pft-wipe" style="--x:55%">
+				<img class="pft-new" src="/s/824-sycamore--new-street.jpg" alt="The finished 824 N Sycamore home at dusk: two-story white stucco, clay tile roof, black glass garage door">
+				<img class="pft-old" src="/s/824-sycamore--old-street.jpg" alt="The original sage-green Spanish duplex at 824 N Sycamore">
+				<span class="pft-tag pft-l">Old home</span><span class="pft-tag pft-r">New build</span>
+				<div class="pft-bar"></div>
+				<input type="range" min="0" max="100" value="55" aria-label="Drag to compare the old home and the new build at 824 N Sycamore">
+				<div class="pft-knob" aria-hidden="true"></div>
+			</div>
+			<div class="pft-card">
+				<h2 class="pft-h1">Real homes, from the lot up</h2>
+				<p>Five Los Angeles projects, shown as they actually happened. Drag across the photo to rebuild 824 N Sycamore.</p>
+			</div>
+		</header>
+		
+
+		<section class="pft-band pft-legend">
+			<div class="pft-wrap">
+				<div>
+					<h2 class="pft-h2">Every photo says what it is</h2>
+					<p>Most before-and-after pages blur the story. We label each picture by the stage it really shows, and we only line two photos up when they were taken from the same view.</p>
+				</div>
+				<ul class="pft-stages">
+					<li><b>Old home</b><span>The house that stood on the site before we built. At Sycamore it was a different home on the same lot.</span></li>
+					<li><b>Before remodel</b><span>The same house, before a full-scale remodel.</span></li>
+					<li><b>Demolition</b><span>The old structure coming down. Not an intact before photo.</span></li>
+					<li><b>Framing and construction</b><span>The new house mid-build.</span></li>
+					<li><b>Finished</b><span>The completed home.</span></li>
+				</ul>
+			</div>
+		</section>
+
+		<div class="pft-projects"></div>
+
+		
+		<section class="pft-band pft-cta">
+			<div class="pft-wrap">
+				<div>
+					<h2 class="pft-h2">Planning a build or a remodel?</h2>
+					<p>Tell us about the lot or the house. We'll walk you through how a project like these would run.</p>
+				</div>
+				<a class="pft-btn" href="/contact">Book a consultation</a>
+			</div>
+		</section>
+		
+	</div>
+<script>
+/* Prime Five Real Home Timelines. Edit PROJECTS to change text, photos or labels. */
+(function () {
+  'use strict';
+
+  // kind "wipe": the two photos are the same view, so visitors drag to compare.
+  // kind "pair": different stages or angles, shown side by side.
+  var PROJECTS = [
+    { n: '824', street: 'N Sycamore Ave', slug: '824-sycamore', kind: 'New construction, hybrid Spanish Modern with a rooftop deck',
+      stages: ['Old home', 'Finished'], wipe: true, labels: ['Old home', 'New build'],
+      views: [['Street', 'old-street', 'new-street'], ['Kitchen', 'old-kitchen', 'new-kitchen'], ['Rear', 'old-rear', 'new-rear']],
+      note: 'The old duplex was photographed for the 2016 company archive. Construction-stage photos for this project are still being gathered.' },
+    { n: '139', street: 'S Laurel Ave', slug: '139-s-laurel', kind: 'Full-scale remodel, not a teardown',
+      stages: ['Before remodel', 'Finished'], wipe: true, labels: ['Before remodel', 'After remodel'],
+      views: [['Street', 'before-street', 'after-street'], ['Rear', 'before-rear', 'after-rear'], ['Main room', 'before-main', 'after-main']] },
+    { n: '333', street: 'Croft Ave', slug: '333-croft', kind: 'New construction',
+      stages: ['Demolition', 'Framing and construction', 'Finished'],
+      views: [['Demolition, then the finished street front', 'demo-structure', 'finished-street', ['Demolition', 'Finished']],
+              ['Floor framing, then the finished back patio', 'framing-floor', 'finished-patio', ['Framing', 'Finished']]],
+      note: "Same project, different camera positions. We're still looking for a photo of the house before demolition." },
+    { n: '849', street: 'N Curson Ave', slug: '849-n-curson', kind: 'New construction',
+      stages: ['Demolition', 'Finished'],
+      views: [['Demolition from the side, then the finished pool side', 'demo-side', 'finished-pool', ['Demolition', 'Finished']],
+              ['Demolition from a second angle, then the main interior', 'demo-angle2', 'finished-interior', ['Demolition', 'Finished']]],
+      note: 'The old structure was already coming down in our earliest photos. Finished views are different angles, not exact matches.' },
+    { n: '432', street: 'Citrus Ave', slug: '432-citrus', kind: 'New construction',
+      stages: ['Framing and construction', 'Finished'],
+      views: [['The street front during construction, then finished', 'construction-street', 'finished-street', ['Construction', 'Finished']],
+              ['The finished courtyard and living room', 'finished-courtyard', 'finished-living', ['Courtyard', 'Living room']]],
+      note: 'Camera position and light differ between the two street photos.' }
+  ];
+
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  function rail(p) {
+    var all = ['Old home', 'Before remodel', 'Demolition', 'Framing and construction', 'Finished'];
+    var remodel = p.stages.indexOf('Before remodel') > -1;
+    return all.filter(function (s) {
+      return remodel ? s !== 'Old home' : s !== 'Before remodel';
+    }).map(function (s) {
+      return '<li class="' + (p.stages.indexOf(s) > -1 ? 'pft-on' : '') + '">' + esc(s) + '</li>';
+    }).join('');
+  }
+
+  function view(p, v, base) {
+    var title = v[0], a = base + p.slug + '--' + v[1] + '.jpg', b = base + p.slug + '--' + v[2] + '.jpg';
+    var lab = v[3] || p.labels, la = esc(lab[0]), lb = esc(lab[1]), where = esc(p.n + ' ' + p.street), t = esc(title);
+    var body = p.wipe
+      ? '<div class="pft-wipe" style="--x:50%">' +
+          '<img class="pft-new" src="' + esc(b) + '" alt="' + lb + ', ' + t.toLowerCase() + ', ' + where + '" loading="lazy">' +
+          '<img class="pft-old" src="' + esc(a) + '" alt="' + la + ', ' + t.toLowerCase() + ', ' + where + '" loading="lazy">' +
+          '<span class="pft-tag pft-l">' + la + '</span><span class="pft-tag pft-r">' + lb + '</span><div class="pft-bar"></div>' +
+          '<input type="range" min="0" max="100" value="50" aria-label="Compare ' + la.toLowerCase() + ' and ' + lb.toLowerCase() + ', ' + t.toLowerCase() + '">' +
+          '<div class="pft-knob" aria-hidden="true"></div></div>'
+      : '<div class="pft-pair"><div><img src="' + esc(a) + '" alt="' + la + ', ' + where + '" loading="lazy"><span class="pft-tag pft-l">' + la + '</span></div>' +
+          '<div><img src="' + esc(b) + '" alt="' + lb + ', ' + where + '" loading="lazy"><span class="pft-tag pft-r">' + lb + '</span></div></div>';
+    return '<figure>' + body + '<figcaption>' + t + (p.wipe ? '. Drag to compare.' : '') + '</figcaption></figure>';
+  }
+
+  function render(root) {
+    var base = root.getAttribute('data-img') || '';
+    var box = root.querySelector('.pft-projects');
+    if (!box) return;
+    box.innerHTML = PROJECTS.map(function (p) {
+      var many = p.views.length > 1;
+      return '<section class="pft-band pft-proj" aria-label="' + esc(p.n + ' ' + p.street) + '"><div class="pft-wrap">' +
+        '<div><p class="pft-num" aria-hidden="true">' + esc(p.n) + '</p>' +
+        '<h3 class="pft-street">' + esc(p.n + ' ' + p.street) + '</h3><p class="pft-kind">' + esc(p.kind) + '</p></div>' +
+        '<div><ol class="pft-rail" aria-label="Stages photographed">' + rail(p) + '</ol>' +
+        '<div class="pft-views" tabindex="0" aria-label="Photos of ' + esc(p.n + ' ' + p.street) + '">' +
+        p.views.map(function (v) { return view(p, v, base); }).join('') + '</div>' +
+        (many ? '<div class="pft-controls"><button type="button" data-d="-1" aria-label="Previous view">&#8249;</button>' +
+          '<button type="button" data-d="1" aria-label="Next view">&#8250;</button><span data-c>1 of ' + p.views.length + '</span></div>' : '') +
+        (p.note ? '<p class="pft-note">' + esc(p.note) + '</p>' : '') +
+        '</div></div></section>';
+    }).join('');
+  }
+
+  function wire(root) {
+    root.querySelectorAll('.pft-wipe').forEach(function (w) {
+      var r = w.querySelector('input');
+      r.addEventListener('input', function () { w.style.setProperty('--x', r.value + '%'); });
+    });
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll('.pft-proj').forEach(function (s) {
+      var box = s.querySelector('.pft-views'), c = s.querySelector('[data-c]'), n = box.children.length;
+      var at = function () { return Math.round(box.scrollLeft / (box.clientWidth + 16)); };
+      var go = function (d) {
+        var i = Math.max(0, Math.min(n - 1, at() + d));
+        box.scrollTo({ left: box.children[i].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      s.querySelectorAll('.pft-controls button').forEach(function (b) {
+        b.addEventListener('click', function () { go(+b.getAttribute('data-d')); });
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.target.type === 'range') return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      });
+      if (c) box.addEventListener('scroll', function () { c.textContent = (at() + 1) + ' of ' + n; }, { passive: true });
+    });
+  }
+
+  function init() {
+    document.querySelectorAll('.pft').forEach(function (root) {
+      var base = root.getAttribute('data-img') || '';
+      root.querySelectorAll('.pft-hero img').forEach(function (im) { im.src = base + im.getAttribute('src').split('/').pop(); });
+    });
+    document.querySelectorAll('.pft').forEach(function (root) {
+      if (root.getAttribute('data-ready')) return;
+      render(root);
+      wire(root);
+      root.setAttribute('data-ready', '1');
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
