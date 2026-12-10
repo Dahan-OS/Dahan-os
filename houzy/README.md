@@ -26,17 +26,25 @@ houzy/
 ├── briefs/              ← one creative brief per sector
 ├── prompts/             ← AI image/video prompt library (renders, mood, lighting)
 ├── content/             ← content calendar + caption bank
-├── templates/           ← HTML templates for social & web (edit text, drop in photos)
-├── scripts/render.js    ← turns templates into PNGs at every social size
+├── templates/           ← sector-post.html (single posts) · carousel.html (5-slide project spotlight)
+├── projects/            ← one JSON per real project (feeds the carousel)
+├── photos/              ← selected project photos, one folder per project
+├── scripts/             ← render.js (sector posts, 3 sizes) · render-carousel.js (project carousels)
 └── exports/             ← rendered PNGs, ready to post
 ```
 
-## How to make a design
+## How to make a project carousel
+
+1. Copy 5 photos into `photos/<slug>/` and list them in `projects/<slug>.json`.
+2. Replace every `[bracketed]` field with verified facts.
+3. Run `node houzy/scripts/render-carousel.js <slug>` → `exports/carousels/<slug>/slide-1..5.png`.
+
+## How to make a sector post
 
 1. Pick a template in `templates/` and swap in a real project photo (`data-photo` slot).
 2. Edit the headline/caption text.
 3. Run `node houzy/scripts/render.js` → PNGs land in `houzy/exports/`.
-4. Polish or resize in Canva if needed, then schedule through Buffer.
+4. Schedule through Buffer (or post via Zapier). Canva is optional for one-off edits.
 
 ## Ground rules
 

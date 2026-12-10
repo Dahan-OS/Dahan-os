@@ -6,7 +6,7 @@ Status key: ✅ already connected to Claude · ➕ recommended to add · 💲 pa
 
 | Tool | What Houzy uses it for |
 |---|---|
-| ✅ **Canva** | Final layout, resizing to every social format, brand templates, Magic background removal. *No brand kit set up yet — first job: create one from `brand/brand-guide.md`.* |
+| ✅ **Canva** *(optional)* | Not required — Houzy templates + `scripts/render.js` make every format. Keep for teammates' quick one-off designs (flyers, holiday posts). |
 | ✅ **Buffer** | Scheduling posts to Instagram, Facebook, LinkedIn, TikTok, Pinterest, GBP |
 | ✅ **Zapier** | Direct posting to Facebook Pages, Instagram Business, YouTube, Google Business Profile; automations (e.g. new Dropbox photo → Notion content card) |
 | ✅ **Dropbox** | Source photo/video archive ("Prime Five Homes Development Photos.Videos") |
@@ -53,7 +53,6 @@ Status key: ✅ already connected to Claude · ➕ recommended to add · 💲 pa
 ## 3. Hardware / accounts checklist
 - [ ] Final logo files (SVG + PNG, light & dark)
 - [ ] Brand colours/fonts confirmed (draft in `brand/brand-guide.md`)
-- [ ] Canva Brand Kit created
 - [ ] Buffer channels connected
 - [ ] Architect 3D model files collected per project
 - [ ] Release forms for clients/homes shown publicly

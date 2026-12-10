@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Houzy — project spotlight carousel</title>
+<link rel="stylesheet" href="../brand/tokens.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%}
+  body{font-family:var(--font-body);background:var(--obsidian);color:var(--white);overflow:hidden}
+  .s{position:relative;width:100vw;height:100vh;overflow:hidden;--pad:6.5vw}
+  .ph{position:absolute;background:#2b2a27 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+  .ph.empty{background:repeating-linear-gradient(135deg,#25262a 0 22px,#2b2c30 22px 44px)}
+  .ph.empty:after{content:attr(data-label);font-size:2vmin;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.35);border:1px dashed rgba(255,255,255,.25);padding:1.4vmin 2.4vmin}
+  .fill{inset:0}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,26,.6),rgba(20,22,26,0) 28%,rgba(20,22,26,0) 50%,rgba(20,22,26,.9))}
+  .logo{font-family:var(--font-display);font-size:4vmin;letter-spacing:.06em}
+  .logo b{color:var(--brass);font-weight:600}
+  .top{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad);display:flex;justify-content:space-between;align-items:center}
+  .count{font-size:2vmin;letter-spacing:.3em;color:rgba(255,255,255,.7)}
+  .eyebrow{font-size:2.1vmin;letter-spacing:.34em;text-transform:uppercase;color:var(--brass);display:flex;align-items:center;gap:2vmin;margin-bottom:2.4vmin}
+  .eyebrow:before{content:"";width:7vmin;height:2px;background:var(--brass)}
+  h1,h2{font-family:var(--font-display);font-weight:500;line-height:1.02}
+  h1{font-size:10vmin} h2{font-size:7vmin}
+  .sub{font-size:2.6vmin;color:rgba(255,255,255,.8);margin-top:2vmin;font-weight:300}
+  .bottom{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad)}
+  .swipe{position:absolute;right:var(--pad);bottom:var(--pad);font-size:2vmin;letter-spacing:.3em;text-transform:uppercase;border-bottom:2px solid var(--brass);padding-bottom:.6vmin}
+  /* light slides */
+  .light{background:var(--limestone);color:var(--obsidian)}
+  .light .logo{color:var(--obsidian)} .light .count{color:rgba(20,22,26,.55)}
+  .light .sub{color:rgba(20,22,26,.7)}
+  .detail .ph{left:0;right:0;top:0;height:68%}
+  .detail .cap{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad)}
+  .ba .ph{top:0;bottom:0;width:50%} .ba .l{left:0} .ba .r{right:0;border-left:3px solid var(--limestone)}
+  .lbl{position:absolute;bottom:var(--pad);font-size:2.2vmin;letter-spacing:.34em;text-transform:uppercase;background:rgba(20,22,26,.75);padding:1.2vmin 2.2vmin}
+  .ba .lbl.l2{left:var(--pad)} .ba .lbl.r2{right:var(--pad);background:var(--brass);color:var(--obsidian)}
+  ul{list-style:none;margin-top:5vmin}
+  li{font-size:3.4vmin;padding:2.6vmin 0;border-top:1px solid rgba(20,22,26,.18);display:flex;gap:3vmin}
+  li span{font-family:var(--font-display);color:var(--brass);min-width:6vmin}
+  .mid{position:absolute;left:var(--pad);right:var(--pad);top:50%;transform:translateY(-50%)}
+  .rule{width:10vmin;height:2px;background:var(--brass);margin:4vmin 0}
+  .site{font-size:2.4vmin;letter-spacing:.3em;text-transform:uppercase}
+  .detail .logo{color:var(--white)} .detail .count{color:rgba(255,255,255,.7)} .cta .ph.empty:after{display:none}
+  .credit{position:absolute;right:var(--pad);bottom:2.4vmin;font-size:1.5vmin;letter-spacing:.2em;color:rgba(255,255,255,.5);text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(async () => {
+const q = new URLSearchParams(location.search);
+// Data comes from the render script (?data=...); fetch works when served over http.
+const P = q.get('data') ? JSON.parse(q.get('data'))
+  : await fetch(`../projects/${q.get('project')||'824-sycamore'}.json`).then(r=>r.json());
+const n = +(q.get('slide')||1), total = 5;
+const ph = (key, cls, label) => {
+  const src = P.photos?.[key];
+  const base = src ? `../photos/${P.slug}/${src}` : '';
+  return `<div class="ph ${cls} ${src?'':'empty'}" data-label="${label}" ${src?`style="background-image:url('${base}')"`:''}></div>`;
+};
+const top = (light) => `<div class="top"><div class="logo">PRIME <b>FIVE</b> HOMES</div><div class="count">0${n} / 0${total}</div></div>`;
+const esc = s => String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const slides = {
+  1: () => `<div class="s">${ph('cover','fill','Photo · Hero exterior')}<div class="shade"></div>${top()}
+      <div class="bottom" style="right:30%"><div class="eyebrow">Project spotlight</div><h1>${esc(P.name)}</h1><div class="sub">${esc(P.type)} · ${esc(P.area)}</div></div>
+      <div class="swipe">Swipe →</div>${P.credit?`<div class="credit">${esc(P.credit)}</div>`:''}</div>`,
+  2: () => `<div class="s light detail">${ph('detail1','','Photo · Detail 1')}${top(true)}
+      <div class="cap"><div class="eyebrow">${esc(P.details?.[0]?.title)}</div><h2>${esc(P.details?.[0]?.caption)}</h2></div></div>`,
+  3: () => `<div class="s ba">${ph('before','l','Photo · Before')}${ph('after','r','Photo · After')}${top()}
+      <div class="lbl l2">Before</div><div class="lbl r2">After</div></div>`,
+  4: () => `<div class="s light">${top(true)}<div class="mid"><div class="eyebrow">The scope</div><h2>${esc(P.hook)}</h2>
+      <ul>${(P.scope||[]).map((s,i)=>`<li><span>0${i+1}</span>${esc(s)}</li>`).join('')}</ul></div></div>`,
+  5: () => `<div class="s cta">${ph('detail2','fill','Photo · Detail 2')}<div class="shade" style="background:rgba(20,22,26,.72)"></div>${top()}
+      <div class="mid"><div class="eyebrow">Your project next</div><h1>Planning a build<br><em style="color:var(--travertine)">or remodel?</em></h1>
+      <div class="rule"></div><div class="site">Book a consultation · primefivehomes.com</div></div></div>`
+};
+document.getElementById('root').innerHTML = slides[n]();
+document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
