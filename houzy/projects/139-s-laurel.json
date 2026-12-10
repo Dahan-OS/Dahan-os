@@ -2,7 +2,7 @@
   "slug": "139-s-laurel",
   "name": "139 S Laurel",
   "area": "Los Angeles",
-  "type": "Remodel",
+  "type": "Full-scale remodel",
   "hook": "[One line on the transformation.]",
   "scope": [
     "Remodel",
@@ -11,15 +11,47 @@
   ],
   "details": [],
   "photos": {
-    "cover": "",
+    "cover": "after-street.jpg",
     "detail1": "",
-    "detail2": ""
+    "detail2": "after-main.jpg"
   },
-  "credit": "Photography: Kareem",
-  "eyebrow": "Remodel spotlight",
-  "pairs": [],
+  "credit": "",
+  "eyebrow": "Remodel, not a rebuild",
+  "pairs": [
+    {
+      "kind": "before",
+      "labels": [
+        "Before remodel",
+        "After remodel"
+      ],
+      "view": "Street",
+      "left": "before-street.jpg",
+      "right": "after-street.jpg"
+    },
+    {
+      "kind": "before",
+      "labels": [
+        "Before remodel",
+        "After remodel"
+      ],
+      "view": "Rear",
+      "left": "before-rear.jpg",
+      "right": "after-rear.jpg"
+    },
+    {
+      "kind": "before",
+      "labels": [
+        "Before remodel",
+        "After remodel"
+      ],
+      "view": "Main room",
+      "left": "before-main.jpg",
+      "right": "after-main.jpg"
+    }
+  ],
   "verified": {
     "type": "Owner confirmed: remodel (included separately in the PDF)",
     "before_after": "PENDING \u2014 add pairs once matched"
-  }
+  },
+  "source": "Prime Five Real Home Timelines \u2014 First Finds (PDF, private source review)"
 }

@@ -2,7 +2,7 @@
   "slug": "432-citrus",
   "name": "432 Citrus",
   "area": "Los Angeles",
-  "type": "[Project type]",
+  "type": "New construction",
   "eyebrow": "From framing to finish",
   "hook": "[One line on what makes this build special.]",
   "scope": [
@@ -10,30 +10,34 @@
     "[Scope item 2]",
     "[Scope item 3]"
   ],
-  "details": [],
+  "details": [
+    {
+      "title": "The courtyard",
+      "caption": "[One line about the courtyard.]"
+    }
+  ],
   "photos": {
-    "cover": "",
-    "detail1": "",
-    "detail2": ""
+    "cover": "finished-street.jpg",
+    "detail1": "finished-courtyard.jpg",
+    "detail2": "finished-living.jpg"
   },
   "pairs": [
     {
       "kind": "process",
-      "view": "[View \u2014 match the PDF]",
-      "left": "",
-      "right": ""
-    },
-    {
-      "kind": "process",
-      "view": "[View \u2014 match the PDF]",
-      "left": "",
-      "right": ""
+      "labels": [
+        "Construction",
+        "Finished"
+      ],
+      "view": "Street",
+      "left": "construction-street.jpg",
+      "right": "finished-street.jpg"
     }
   ],
   "credit": "",
-  "source": "Project PDF (owner) + Dropbox folder",
+  "source": "Prime Five Real Home Timelines \u2014 First Finds (PDF, private source review)",
   "verified": {
     "process_photos": "Owner: PDF has real demo/framing photos paired with finished photos",
     "pre_demo": "NONE FOUND YET \u2014 do not label anything 'Before'; use 'Under construction'"
-  }
+  },
+  "note": "PDF: pre-demo listing identified but no intact image verified. Camera and light differ."
 }

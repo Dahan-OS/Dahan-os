@@ -14,45 +14,56 @@
     {
       "title": "The architecture",
       "caption": "Spanish warmth meets modern clarity, built from the ground up."
-    },
-    {
-      "title": "The rooftop",
-      "caption": "A rooftop deck made for Los Angeles evenings."
     }
   ],
   "photos": {
-    "cover": "",
-    "detail1": "",
-    "detail2": ""
+    "cover": "new-street.jpg",
+    "detail1": "new-rear.jpg",
+    "detail2": "new-kitchen.jpg"
   },
-  "credit": "Photography: Kareem",
+  "credit": "",
   "verified": {
     "type": "Confirmed by owner \u2014 new construction, one of a kind",
     "style": "Confirmed by owner \u2014 hybrid Spanish Modern",
     "rooftop_deck": "Confirmed by owner",
     "address_public": "Confirmed by owner",
     "beds_baths_sqft": "PENDING \u2014 online listing (Keller Williams) shows 6 bd / 8 ba, no sq ft; unverified",
-    "before_after": "Owner found true old-house-to-new-build matches (street, kitchen, backyard) in a project PDF"
+    "before_after": "Owner found true old-house-to-new-build matches (street, kitchen, backyard) in a project PDF",
+    "old_home": "PDF: intact duplex in 2016 company archive; different home on the same project site"
   },
   "pairs": [
     {
       "kind": "before",
-      "view": "Street view",
-      "left": "",
-      "right": ""
+      "labels": [
+        "Old home",
+        "New build"
+      ],
+      "view": "Street",
+      "left": "old-street.jpg",
+      "right": "new-street.jpg"
     },
     {
       "kind": "before",
+      "labels": [
+        "Old home",
+        "New build"
+      ],
       "view": "Kitchen",
-      "left": "",
-      "right": ""
+      "left": "old-kitchen.jpg",
+      "right": "new-kitchen.jpg"
     },
     {
       "kind": "before",
-      "view": "Backyard",
-      "left": "",
-      "right": ""
+      "labels": [
+        "Old home",
+        "New build"
+      ],
+      "view": "Rear",
+      "left": "old-rear.jpg",
+      "right": "new-rear.jpg"
     }
   ],
-  "eyebrow": "Old house \u2192 new build"
+  "eyebrow": "Old home \u2192 new build",
+  "rights_hold": "Old-home archive photos (2016 duplex): credit/reuse status must be checked before social use.",
+  "source": "Prime Five Real Home Timelines \u2014 First Finds (PDF, private source review)"
 }

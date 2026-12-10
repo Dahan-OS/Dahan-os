@@ -13,6 +13,9 @@
   .ph.empty{background:repeating-linear-gradient(135deg,#25262a 0 22px,#2b2c30 22px 44px)}
   .ph.empty:after{content:attr(data-label);font-size:2vmin;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.35);border:1px dashed rgba(255,255,255,.25);padding:1.4vmin 2.4vmin}
   .fill{inset:0}
+  .hero{left:0;right:0;top:0;height:66%}
+  .hero-shade{background:linear-gradient(180deg,rgba(20,22,26,.55) 0%,rgba(20,22,26,0) 18%,rgba(20,22,26,0) 48%,#14161A 66%)!important}
+  .ba .top{background:linear-gradient(180deg,rgba(20,22,26,.55),transparent);margin:calc(-1*var(--pad));padding:var(--pad)}
   .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,26,.6),rgba(20,22,26,0) 28%,rgba(20,22,26,0) 50%,rgba(20,22,26,.9))}
   .logo{font-family:var(--font-display);font-size:4vmin;letter-spacing:.06em}
   .logo b{color:var(--brass);font-weight:600}
@@ -29,11 +32,11 @@
   .light{background:var(--limestone);color:var(--obsidian)}
   .light .logo{color:var(--obsidian)} .light .count{color:rgba(20,22,26,.55)}
   .light .sub{color:rgba(20,22,26,.7)}
-  .detail .ph{left:0;right:0;top:0;height:68%}
+  .detail .ph{left:0;right:0;top:0;height:56%}
   .detail .cap{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad)}
-  .ba .ph{top:0;bottom:0;width:50%} .ba .l{left:0} .ba .r{right:0;border-left:3px solid var(--limestone)}
+  .ba .ph{left:0;right:0;height:50%} .ba .l{top:0} .ba .r{bottom:0;border-top:4px solid var(--limestone)}
   .lbl{position:absolute;bottom:var(--pad);font-size:2.2vmin;letter-spacing:.34em;text-transform:uppercase;background:rgba(20,22,26,.75);padding:1.2vmin 2.2vmin}
-  .ba .lbl.l2{left:var(--pad)} .ba .lbl.r2{right:var(--pad);background:var(--brass);color:var(--obsidian)}
+  .ba .lbl.l2{left:var(--pad);bottom:calc(50% + 3vmin)} .ba .lbl.r2{left:var(--pad);background:var(--brass);color:var(--obsidian)}
   ul{list-style:none;margin-top:5vmin}
   li{font-size:3.4vmin;padding:2.6vmin 0;border-top:1px solid rgba(20,22,26,.18);display:flex;gap:3vmin}
   li span{font-family:var(--font-display);color:var(--brass);min-width:6vmin}
@@ -41,7 +44,7 @@
   .rule{width:10vmin;height:2px;background:var(--brass);margin:4vmin 0}
   .site{font-size:2.4vmin;letter-spacing:.3em;text-transform:uppercase}
   .detail .logo{color:var(--white)} .detail .count{color:rgba(255,255,255,.7)} .cta .ph.empty:after{display:none}
-  .view{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pad) + 9vmin);font-size:2.2vmin;letter-spacing:.34em;text-transform:uppercase;background:var(--limestone);color:var(--obsidian);padding:1.2vmin 2.4vmin;white-space:nowrap}
+  .view{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);font-size:2.2vmin;letter-spacing:.34em;text-transform:uppercase;background:var(--limestone);color:var(--obsidian);padding:1.2vmin 2.4vmin;white-space:nowrap}
   .light.detail .logo{color:var(--white)}
   .credit{position:absolute;right:var(--pad);bottom:2.4vmin;font-size:1.5vmin;letter-spacing:.2em;color:rgba(255,255,255,.5);text-transform:uppercase}
 </style>
@@ -69,7 +72,7 @@ const esc = s => String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':
 // Honest labels: 'before' = original house; 'process' = demo/framing (not a pre-demo shot).
 const LABELS = { before: ['Before', 'After'], process: ['Under construction', 'Finished'] };
 const render = {
-  cover: () => `<div class="s">${ph(P.photos?.cover,'fill','Photo · Hero exterior')}<div class="shade"></div>${top()}
+  cover: () => `<div class="s">${ph(P.photos?.cover,'hero','Photo · Hero exterior')}<div class="shade hero-shade"></div>${top()}
       <div class="bottom" style="right:30%"><div class="eyebrow">${esc(P.eyebrow||'Project spotlight')}</div><h1>${esc(P.name)}</h1><div class="sub">${esc(P.type)} · ${esc(P.area)}</div></div>
       <div class="swipe">Swipe →</div>${P.credit?`<div class="credit">${esc(P.credit)}</div>`:''}</div>`,
   detail: () => `<div class="s light detail">${ph(P.photos?.detail1,'','Photo · Detail')}${top()}
