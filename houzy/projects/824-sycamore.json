@@ -1,0 +1,58 @@
+{
+  "slug": "824-sycamore",
+  "name": "824 N Sycamore",
+  "area": "Los Angeles",
+  "type": "New construction",
+  "hook": "One of a kind: Spanish soul, modern lines.",
+  "scope": [
+    "Ground-up new construction",
+    "Hybrid Spanish-Modern architecture",
+    "Rooftop deck",
+    "[Two-story \u00b7 ____ sq ft \u00b7 ____ bedrooms \u2014 confirm]"
+  ],
+  "details": [
+    {
+      "title": "The architecture",
+      "caption": "Spanish warmth meets modern clarity, built from the ground up."
+    },
+    {
+      "title": "The rooftop",
+      "caption": "A rooftop deck made for Los Angeles evenings."
+    }
+  ],
+  "photos": {
+    "cover": "",
+    "detail1": "",
+    "detail2": ""
+  },
+  "credit": "Photography: Kareem",
+  "verified": {
+    "type": "Confirmed by owner \u2014 new construction, one of a kind",
+    "style": "Confirmed by owner \u2014 hybrid Spanish Modern",
+    "rooftop_deck": "Confirmed by owner",
+    "address_public": "Confirmed by owner",
+    "beds_baths_sqft": "PENDING \u2014 online listing (Keller Williams) shows 6 bd / 8 ba, no sq ft; unverified",
+    "before_after": "Owner found true old-house-to-new-build matches (street, kitchen, backyard) in a project PDF"
+  },
+  "pairs": [
+    {
+      "kind": "before",
+      "view": "Street view",
+      "left": "",
+      "right": ""
+    },
+    {
+      "kind": "before",
+      "view": "Kitchen",
+      "left": "",
+      "right": ""
+    },
+    {
+      "kind": "before",
+      "view": "Backyard",
+      "left": "",
+      "right": ""
+    }
+  ],
+  "eyebrow": "Old house \u2192 new build"
+}

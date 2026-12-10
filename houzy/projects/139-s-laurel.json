@@ -1,0 +1,25 @@
+{
+  "slug": "139-s-laurel",
+  "name": "139 S Laurel",
+  "area": "Los Angeles",
+  "type": "Remodel",
+  "hook": "[One line on the transformation.]",
+  "scope": [
+    "Remodel",
+    "[Scope item 2]",
+    "[Scope item 3]"
+  ],
+  "details": [],
+  "photos": {
+    "cover": "",
+    "detail1": "",
+    "detail2": ""
+  },
+  "credit": "Photography: Kareem",
+  "eyebrow": "Remodel spotlight",
+  "pairs": [],
+  "verified": {
+    "type": "Owner confirmed: remodel (included separately in the PDF)",
+    "before_after": "PENDING \u2014 add pairs once matched"
+  }
+}
