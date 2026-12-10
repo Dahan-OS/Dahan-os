@@ -5,8 +5,8 @@ Fill in the blank columns as each project is reviewed. Only publish addresses wh
 
 | # | Project folder | Type (fill) | Pro photos? | Shoot | Website case study | Social status |
 |---|---|---|---|---|---|---|
-| 1 | 824 Sycamore Ave. | | ✅ ~140 images | "Kareem Photos", Oct 2019 | ☐ | ☐ |
-| 2 | 139 Laurel (139 S Laurel Ave) | | ✅ ~110 images | "Kareem Photos", Nov 2019 | ☐ | ☐ |
+| 1 | 824 Sycamore Ave. | New construction (Spanish-Modern) | ✅ ~140 images | "Kareem Photos", Oct 2019 | ☐ | ☐ |
+| 2 | 139 Laurel (139 S Laurel Ave) | Remodel | ✅ ~110 images | "Kareem Photos", Nov 2019 | ☐ | ☐ |
 | 3 | 812 N Laurel Remodel | Remodel | ? | 2019 | ☐ | ☐ |
 | 4 | 85 Prospect Remodel | Remodel | ? | 2020 | ☐ | ☐ |
 | 5 | 4074 Los Nietos | | ? | 2019 | ☐ | ☐ |
@@ -33,3 +33,14 @@ a 10-slide carousel, a Reel and a month of detail posts each.
 Notes
 - 21 projects × ~4 posts each ≈ 5 months of "Project spotlight" Mondays without repeating.
 - Commercial (#7) can seed a "Beyond homes" series alongside the hotel/condo/park/school concepts.
+
+## Before/after status (from owner's project PDF)
+| Project | What we have | Label to use |
+|---|---|---|
+| 824 N Sycamore | True old house → new build matches: street, kitchen, backyard | **Before / After** |
+| 849 N Curson | Real demo/framing + finished photos; no pre-demo yet | **Under construction / Finished** |
+| 333 Croft | Real demo/framing + finished photos; no pre-demo yet | **Under construction / Finished** |
+| 432 Citrus | Real demo/framing + finished photos; no pre-demo yet | **Under construction / Finished** |
+| 139 S Laurel | Remodel, listed separately in the PDF | Before / After once pairs are matched |
+
+Rule: never label a demo or framing photo "Before". If an intact pre-demo shot turns up, switch that pair to `"kind": "before"`.

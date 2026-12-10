@@ -41,6 +41,8 @@
   .rule{width:10vmin;height:2px;background:var(--brass);margin:4vmin 0}
   .site{font-size:2.4vmin;letter-spacing:.3em;text-transform:uppercase}
   .detail .logo{color:var(--white)} .detail .count{color:rgba(255,255,255,.7)} .cta .ph.empty:after{display:none}
+  .view{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pad) + 9vmin);font-size:2.2vmin;letter-spacing:.34em;text-transform:uppercase;background:var(--limestone);color:var(--obsidian);padding:1.2vmin 2.4vmin;white-space:nowrap}
+  .light.detail .logo{color:var(--white)}
   .credit{position:absolute;right:var(--pad);bottom:2.4vmin;font-size:1.5vmin;letter-spacing:.2em;color:rgba(255,255,255,.5);text-transform:uppercase}
 </style>
 </head>
@@ -52,29 +54,37 @@ const q = new URLSearchParams(location.search);
 // Data comes from the render script (?data=...); fetch works when served over http.
 const P = q.get('data') ? JSON.parse(q.get('data'))
   : await fetch(`../projects/${q.get('project')||'824-sycamore'}.json`).then(r=>r.json());
-const n = +(q.get('slide')||1), total = 5;
-const ph = (key, cls, label) => {
-  const src = P.photos?.[key];
-  const base = src ? `../photos/${P.slug}/${src}` : '';
-  return `<div class="ph ${cls} ${src?'':'empty'}" data-label="${label}" ${src?`style="background-image:url('${base}')"`:''}></div>`;
-};
-const top = (light) => `<div class="top"><div class="logo">PRIME <b>FIVE</b> HOMES</div><div class="count">0${n} / 0${total}</div></div>`;
+const n = +(q.get('slide')||1);
+// Slide sequence: cover, detail, one slide per matched pair, scope, CTA.
+const pairs = P.pairs || [];
+const seq = ['cover', ...(P.details?.length ? ['detail'] : []), ...pairs.map((_, i) => 'pair:' + i), 'scope', 'cta'];
+const total = seq.length;
+document.body.dataset.total = total;
+const pad = x => String(x).padStart(2, '0');
+const ph = (file, cls, label) => file
+  ? `<div class="ph ${cls}" style="background-image:url('../photos/${P.slug}/${file}')"></div>`
+  : `<div class="ph ${cls} empty" data-label="${label}"></div>`;
+const top = () => `<div class="top"><div class="logo">PRIME <b>FIVE</b> HOMES</div><div class="count">${pad(n)} / ${pad(total)}</div></div>`;
 const esc = s => String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const slides = {
-  1: () => `<div class="s">${ph('cover','fill','Photo · Hero exterior')}<div class="shade"></div>${top()}
-      <div class="bottom" style="right:30%"><div class="eyebrow">Project spotlight</div><h1>${esc(P.name)}</h1><div class="sub">${esc(P.type)} · ${esc(P.area)}</div></div>
+// Honest labels: 'before' = original house; 'process' = demo/framing (not a pre-demo shot).
+const LABELS = { before: ['Before', 'After'], process: ['Under construction', 'Finished'] };
+const render = {
+  cover: () => `<div class="s">${ph(P.photos?.cover,'fill','Photo · Hero exterior')}<div class="shade"></div>${top()}
+      <div class="bottom" style="right:30%"><div class="eyebrow">${esc(P.eyebrow||'Project spotlight')}</div><h1>${esc(P.name)}</h1><div class="sub">${esc(P.type)} · ${esc(P.area)}</div></div>
       <div class="swipe">Swipe →</div>${P.credit?`<div class="credit">${esc(P.credit)}</div>`:''}</div>`,
-  2: () => `<div class="s light detail">${ph('detail1','','Photo · Detail 1')}${top(true)}
-      <div class="cap"><div class="eyebrow">${esc(P.details?.[0]?.title)}</div><h2>${esc(P.details?.[0]?.caption)}</h2></div></div>`,
-  3: () => `<div class="s ba">${ph('before','l','Photo · Before')}${ph('after','r','Photo · After')}${top()}
-      <div class="lbl l2">Before</div><div class="lbl r2">After</div></div>`,
-  4: () => `<div class="s light">${top(true)}<div class="mid"><div class="eyebrow">The scope</div><h2>${esc(P.hook)}</h2>
-      <ul>${(P.scope||[]).map((s,i)=>`<li><span>0${i+1}</span>${esc(s)}</li>`).join('')}</ul></div></div>`,
-  5: () => `<div class="s cta">${ph('detail2','fill','Photo · Detail 2')}<div class="shade" style="background:rgba(20,22,26,.72)"></div>${top()}
+  detail: () => `<div class="s light detail">${ph(P.photos?.detail1,'','Photo · Detail')}${top()}
+      <div class="cap"><div class="eyebrow">${esc(P.details[0].title)}</div><h2>${esc(P.details[0].caption)}</h2></div></div>`,
+  pair: i => { const p = pairs[i], [lb, la] = p.labels || LABELS[p.kind] || LABELS.before;
+    return `<div class="s ba">${ph(p.left,'l','Photo · ' + lb)}${ph(p.right,'r','Photo · ' + la)}${top()}
+      <div class="view">${esc(p.view)}</div><div class="lbl l2">${esc(lb)}</div><div class="lbl r2">${esc(la)}</div></div>`; },
+  scope: () => `<div class="s light">${top()}<div class="mid"><div class="eyebrow">The scope</div><h2>${esc(P.hook)}</h2>
+      <ul>${(P.scope||[]).map((s,i)=>`<li><span>${pad(i+1)}</span>${esc(s)}</li>`).join('')}</ul></div></div>`,
+  cta: () => `<div class="s cta">${ph(P.photos?.detail2,'fill','')}<div class="shade" style="background:rgba(20,22,26,.72)"></div>${top()}
       <div class="mid"><div class="eyebrow">Your project next</div><h1>Planning a build<br><em style="color:var(--travertine)">or remodel?</em></h1>
       <div class="rule"></div><div class="site">Book a consultation · primefivehomes.com</div></div></div>`
 };
-document.getElementById('root').innerHTML = slides[n]();
+const [kind, idx] = (seq[n-1] || 'cta').split(':');
+document.getElementById('root').innerHTML = render[kind](+idx);
 document.body.dataset.ready = '1';
 })();
 </script>

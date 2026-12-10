@@ -1,0 +1,39 @@
+{
+  "slug": "432-citrus",
+  "name": "432 Citrus",
+  "area": "Los Angeles",
+  "type": "[Project type]",
+  "eyebrow": "From framing to finish",
+  "hook": "[One line on what makes this build special.]",
+  "scope": [
+    "[Scope item 1]",
+    "[Scope item 2]",
+    "[Scope item 3]"
+  ],
+  "details": [],
+  "photos": {
+    "cover": "",
+    "detail1": "",
+    "detail2": ""
+  },
+  "pairs": [
+    {
+      "kind": "process",
+      "view": "[View \u2014 match the PDF]",
+      "left": "",
+      "right": ""
+    },
+    {
+      "kind": "process",
+      "view": "[View \u2014 match the PDF]",
+      "left": "",
+      "right": ""
+    }
+  ],
+  "credit": "",
+  "source": "Project PDF (owner) + Dropbox folder",
+  "verified": {
+    "process_photos": "Owner: PDF has real demo/framing photos paired with finished photos",
+    "pre_demo": "NONE FOUND YET \u2014 do not label anything 'Before'; use 'Under construction'"
+  }
+}

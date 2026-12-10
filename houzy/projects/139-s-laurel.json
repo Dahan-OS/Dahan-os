@@ -2,13 +2,24 @@
   "slug": "139-s-laurel",
   "name": "139 S Laurel",
   "area": "Los Angeles",
-  "type": "[Project type]",
-  "hook": "A Los Angeles home, start to finish.",
-  "scope": ["[Scope item 1 — e.g. ground-up construction]", "[Scope item 2]", "[Scope item 3]", "[Scope item 4]"],
-  "details": [
-    {"title": "The arrival", "caption": "[One line about the facade or entry.]"},
-    {"title": "The kitchen", "caption": "[One line about materials or layout.]"}
+  "type": "Remodel",
+  "hook": "[One line on the transformation.]",
+  "scope": [
+    "Remodel",
+    "[Scope item 2]",
+    "[Scope item 3]"
   ],
-  "photos": {"cover": "", "detail1": "", "detail2": "", "before": "", "after": ""},
-  "credit": "Photography: Kareem"
+  "details": [],
+  "photos": {
+    "cover": "",
+    "detail1": "",
+    "detail2": ""
+  },
+  "credit": "Photography: Kareem",
+  "eyebrow": "Remodel spotlight",
+  "pairs": [],
+  "verified": {
+    "type": "Owner confirmed: remodel (included separately in the PDF)",
+    "before_after": "PENDING \u2014 add pairs once matched"
+  }
 }
