@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real home timelines</title>
+<meta name="claude:search" content="A website page for a Los Angeles home builder showing five real projects from old house or demolition through to the finished home. Visitors drag a slider to wipe from the original house to the new one, or step through construction photos labelled by their actual stage. It looks like a set of hand-numbered address tiles over sage stucco and plaster white. Also called a before-and-after portfolio or project timeline page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a builder's website page, quiet and confident, proof over praise
+   IDEA the painted address tile on an LA Spanish house: every project is introduced by its house number
+   PICTURE a full-width drag wipe from the old 824 N Sycamore duplex to the finished house
+   COLOUR plaster white ground, sage stucco fields (the old duplex), brass from the brand for the handle and stage marks; dusk indigo at night
+   TYPE Gloock for house numbers and titles, Hanken Grotesk for text
+   LAYOUT laptop: nav, wipe full width with title in a plaster tile at its lower left, then one band per project with its number in a wide left column; phone: title, wipe, then each project stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1f33);--ink:light-dark(#1d211b,#eceae4);--soft:light-dark(#5b6157,#b4b8c4);--sage:light-dark(#6d7f63,#53654b);--sage-ink:#f4f5ef;--brass:#b08d57;--tile:light-dark(#f1efe9,#262b43);--line:light-dark(#dcdcd4,#3a405c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,.num{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px);margin:0 0 14px}
+h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 10px}
+p{margin:0 0 14px;max-width:62ch}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav .brand{font-family:Gloock,Georgia,serif;font-size:22px;margin-right:auto;text-decoration:none}
+nav a{text-decoration:none;font-weight:500}
+nav a:hover,nav a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+
+/* the wipe */
+.hero{position:relative;padding:0}
+.wipe{position:relative;overflow:hidden;background:#222;aspect-ratio:3/2;max-height:min(78svh,820px);width:100%;touch-action:pan-y}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.wipe .old{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.wipe .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--brass);pointer-events:none}
+.wipe .knob{position:absolute;top:50%;left:var(--x,50%);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--brass);box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none;display:grid;place-items:center}
+.wipe .knob svg{width:26px;height:26px}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.wipe input:focus-visible~.knob{outline:3px solid #fff;outline-offset:3px}
+.tag{position:absolute;top:14px;padding:6px 12px;font-size:14px;font-weight:600;background:rgba(255,255,255,.92);color:#1d211b;pointer-events:none}
+.tag.l{left:14px}.tag.r{right:14px;background:var(--brass);color:#1d211b}
+.hero .card{position:absolute;left:max(5vw,16px);bottom:clamp(16px,4vw,48px);max-width:min(480px,calc(100% - 32px));background:var(--tile);padding:clamp(18px,2.4vw,30px);border-top:6px solid var(--brass)}
+.hero .card p{color:var(--soft);margin:0}
+.hint{font-size:14px;color:var(--soft);padding:10px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+
+/* honesty band */
+.legend{background:var(--sage);color:var(--sage-ink)}
+.legend .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4vw,64px);align-items:start}
+.legend p{color:var(--sage-ink)}
+.stages{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stages li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
+.stages b{font-weight:600}
+
+/* projects */
+.proj{border-top:1px solid var(--line)}
+.proj .wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.num{font-size:clamp(72px,10vw,128px);margin:0;color:var(--sage)}
+.proj .street{font:600 18px/1.3 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:0;margin:4px 0 2px}
+.kind{color:var(--soft);font-size:15px;margin:0}
+.rail{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:6px 0 18px;padding:0;font-size:15px}
+.rail li{display:flex;align-items:center;gap:8px;color:var(--soft)}
+.rail li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.rail li.on{color:var(--ink);font-weight:500}
+.rail li.on::before{background:var(--brass);border-color:var(--brass)}
+.views{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.views>figure{flex:0 0 100%;scroll-snap-align:start;margin:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pair div{position:relative}
+.pair img{aspect-ratio:3/2;width:100%;object-fit:cover}
+figcaption{font-size:15px;color:var(--soft);margin-top:10px}
+.controls{display:flex;align-items:center;gap:10px;margin-top:10px}
+.controls button{min-width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.controls button:hover{border-color:var(--brass)}
+.controls span{font-size:15px;color:var(--soft)}
+.note{font-size:15px;color:var(--soft);border-left:3px solid var(--brass);padding-left:12px;margin-top:14px}
+.proj .wipe{aspect-ratio:3/2}
+
+/* close */
+.cta{background:var(--tile)}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--sage);color:var(--sage-ink);text-decoration:none;font-weight:600}
+.btn:hover{background:var(--brass);color:#1d211b}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media(max-width:760px){
+  .legend .wrap,.proj .wrap{grid-template-columns:minmax(0,1fr)}
+  .num{font-size:72px}
+  .hero .card{position:static;max-width:none;border-top-width:4px}
+  .wipe{aspect-ratio:4/3}
+  .stages li{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="brand" href="#top">Prime Five Homes</a>
+  <a href="#projects">Projects</a>
+  <a href="#labels">How we label photos</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wipe" id="hero-wipe" style="--x:55%">
+    <img class="new" src="img/824-sycamore--new-street.jpg" alt="The finished 824 N Sycamore home at dusk: two-story white stucco, clay tile roof, black glass garage door">
+    <img class="old" src="img/824-sycamore--old-street.jpg" alt="The original sage-green Spanish duplex at 824 N Sycamore">
+    <span class="tag l">Old home</span><span class="tag r">New build</span>
+    <div class="bar"></div>
+    <input type="range" min="0" max="100" value="55" aria-label="Drag to compare the old home and the new build at 824 N Sycamore">
+    <div class="knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1d211b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></div>
+  </div>
+  <div class="card">
+    <h1>Real homes, from the lot up</h1>
+    <p>Five Los Angeles projects, shown as they actually happened. Drag across the photo to rebuild 824 N Sycamore.</p>
+  </div>
+</header>
+
+<section class="band legend" id="labels">
+  <div class="wrap">
+    <div>
+      <h2>Every photo says what it is</h2>
+      <p>Most before-and-after pages blur the story. We label each picture by the stage it really shows, and we only line two photos up when they were taken from the same view.</p>
+    </div>
+    <ul class="stages">
+      <li><b>Old home</b><span>The house that stood on the site before we built. At Sycamore it was a different home on the same lot.</span></li>
+      <li><b>Before remodel</b><span>The same house, before a full-scale remodel.</span></li>
+      <li><b>Demolition</b><span>The old structure coming down. Not an intact before photo.</span></li>
+      <li><b>Framing and construction</b><span>The new house mid-build.</span></li>
+      <li><b>Finished</b><span>The completed home.</span></li>
+    </ul>
+  </div>
+</section>
+
+<main id="projects"></main>
+
+<section class="band cta" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Planning a build or a remodel?</h2>
+      <p>Tell us about the lot or the house. We'll walk you through how a project like these would run.</p>
+    </div>
+    <a class="btn" href="https://primefivehomes.com">Book a consultation</a>
+  </div>
+</section>
+
+<footer>
+  <span>Prime Five Homes, Los Angeles</span>
+  <span>primefivehomes.com</span>
+</footer>
+
+<script>
+{
+const P = [
+  {n:"824", street:"N Sycamore Ave", kind:"New construction, hybrid Spanish Modern with a rooftop deck", stages:["Old home","Finished"], wipe:true,
+   views:[["street","Street","old-street","new-street"],["kitchen","Kitchen","old-kitchen","new-kitchen"],["rear","Rear","old-rear","new-rear"]], labels:["Old home","New build"],
+   note:"The old duplex was photographed for the 2016 company archive. Construction-stage photos for this project are still being gathered."},
+  {n:"139", street:"S Laurel Ave", kind:"Full-scale remodel, not a teardown", stages:["Before remodel","Finished"], wipe:true,
+   views:[["street","Street","before-street","after-street"],["rear","Rear","before-rear","after-rear"],["main","Main room","before-main","after-main"]], labels:["Before remodel","After remodel"]},
+  {n:"333", street:"Croft Ave", kind:"New construction", stages:["Demolition","Framing and construction","Finished"],
+   views:[["street","Demolition, then the finished street front","demo-structure","finished-street",["Demolition","Finished"]],["patio","Floor framing, then the finished back patio","framing-floor","finished-patio",["Framing","Finished"]]],
+   note:"Same project, different camera positions. We're still looking for a photo of the house before demolition."},
+  {n:"849", street:"N Curson Ave", kind:"New construction", stages:["Demolition","Finished"],
+   views:[["pool","Demolition from the side, then the finished pool side","demo-side","finished-pool",["Demolition","Finished"]],["interior","Demolition from a second angle, then the main interior","demo-angle2","finished-interior",["Demolition","Finished"]]],
+   note:"The old structure was already coming down in our earliest photos. Finished views are different angles, not exact matches."},
+  {n:"432", street:"Citrus Ave", kind:"New construction", stages:["Framing and construction","Finished"],
+   views:[["street","The street front during construction, then finished","construction-street","finished-street",["Construction","Finished"]],["court","The finished courtyard and living room","finished-courtyard","finished-living",["Courtyard","Living room"]]],
+   note:"Camera position and light differ between the two street photos."}
+];
+const slug = p => ({"824":"824-sycamore","139":"139-s-laurel","333":"333-croft","849":"849-n-curson","432":"432-citrus"})[p.n];
+const ALL = ["Old home","Before remodel","Demolition","Framing and construction","Finished"];
+const img = (p,f) => `img/${slug(p)}--${f}.jpg`;
+const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="#1d211b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg>`;
+
+const view = (p,v) => {
+  const [id,title,a,b,lab] = v, [la,lb] = lab || p.labels;
+  const body = p.wipe
+    ? `<div class="wipe" style="--x:50%"><img class="new" src="${img(p,b)}" alt="${lb}, ${title.toLowerCase()}, ${p.n} ${p.street}" loading="lazy"><img class="old" src="${img(p,a)}" alt="${la}, ${title.toLowerCase()}, ${p.n} ${p.street}" loading="lazy">
+       <span class="tag l">${la}</span><span class="tag r">${lb}</span><div class="bar"></div>
+       <input type="range" min="0" max="100" value="50" aria-label="Compare ${la.toLowerCase()} and ${lb.toLowerCase()}, ${title.toLowerCase()}"><div class="knob" aria-hidden="true">${arrow}</div></div>`
+    : `<div class="pair"><div><img src="${img(p,a)}" alt="${la}, ${p.n} ${p.street}" loading="lazy"><span class="tag l">${la}</span></div><div><img src="${img(p,b)}" alt="${lb}, ${p.n} ${p.street}" loading="lazy"><span class="tag r">${lb}</span></div></div>`;
+  return `<figure id="v-${p.n}-${id}">${body}<figcaption>${title}${p.wipe?". Drag to compare.":""}</figcaption></figure>`;
+};
+
+document.getElementById('projects').innerHTML = P.map(p => `
+  <section class="band proj" aria-labelledby="h-${p.n}">
+    <div class="wrap">
+      <div>
+        <p class="num" aria-hidden="true">${p.n}</p>
+        <h2 class="street" id="h-${p.n}">${p.n} ${p.street}</h2>
+        <p class="kind">${p.kind}</p>
+      </div>
+      <div>
+        <ol class="rail" aria-label="Stages photographed">${ALL.filter(s => s!=="Before remodel" || p.stages.includes(s)).filter(s => s!=="Old home" || !p.stages.includes("Before remodel")).map(s => `<li class="${p.stages.includes(s)?'on':''}">${s}</li>`).join('')}</ol>
+        <div class="views" tabindex="0" aria-label="Photos of ${p.n} ${p.street}">${p.views.map(v => view(p,v)).join('')}</div>
+        ${p.views.length>1?`<div class="controls"><button type="button" data-d="-1" aria-label="Previous view">‹</button><button type="button" data-d="1" aria-label="Next view">›</button><span data-c>1 of ${p.views.length}</span></div>`:''}
+        ${p.note?`<p class="note">${p.note}</p>`:''}
+      </div>
+    </div>
+  </section>`).join('');
+
+for (const w of document.querySelectorAll('.wipe')) {
+  const r = w.querySelector('input');
+  r.addEventListener('input', () => w.style.setProperty('--x', r.value + '%'));
+}
+
+for (const s of document.querySelectorAll('.proj')) {
+  const box = s.querySelector('.views'), c = s.querySelector('[data-c]'), n = box.children.length;
+  const at = () => Math.round(box.scrollLeft / (box.clientWidth + 16));
+  const go = d => { const i = Math.max(0, Math.min(n - 1, at() + d)); box.children[i].scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start'}); };
+  for (const b of s.querySelectorAll('.controls button')) b.addEventListener('click', () => go(+b.dataset.d));
+  box.addEventListener('keydown', e => { if (e.target.type === 'range') return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+  if (c) box.addEventListener('scroll', () => { c.textContent = `${at() + 1} of ${n}`; }, {passive: true});
+}
+}
+</script>
+</body>
+</html>
