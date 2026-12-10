@@ -2,13 +2,25 @@
   "slug": "824-sycamore",
   "name": "824 N Sycamore",
   "area": "Los Angeles",
-  "type": "[Project type]",
-  "hook": "A Los Angeles home, start to finish.",
-  "scope": ["[Scope item 1 — e.g. ground-up construction]", "[Scope item 2]", "[Scope item 3]", "[Scope item 4]"],
+  "type": "New construction",
+  "hook": "One of a kind: Spanish soul, modern lines.",
+  "scope": [
+    "Ground-up new construction",
+    "Hybrid Spanish-Modern architecture",
+    "Rooftop deck",
+    "[Two-story · ____ sq ft · ____ bedrooms — confirm]"
+  ],
   "details": [
-    {"title": "The arrival", "caption": "[One line about the facade or entry.]"},
-    {"title": "The kitchen", "caption": "[One line about materials or layout.]"}
+    {"title": "The architecture", "caption": "Spanish warmth meets modern clarity, built from the ground up."},
+    {"title": "The rooftop", "caption": "A rooftop deck made for Los Angeles evenings."}
   ],
   "photos": {"cover": "", "detail1": "", "detail2": "", "before": "", "after": ""},
-  "credit": "Photography: Kareem"
+  "credit": "Photography: Kareem",
+  "verified": {
+    "type": "Confirmed by owner — new construction, one of a kind",
+    "style": "Confirmed by owner — hybrid Spanish Modern",
+    "rooftop_deck": "Confirmed by owner",
+    "address_public": "Confirmed by owner",
+    "beds_baths_sqft": "PENDING — online listing (Keller Williams) shows 6 bd / 8 ba, no sq ft; unverified"
+  }
 }
