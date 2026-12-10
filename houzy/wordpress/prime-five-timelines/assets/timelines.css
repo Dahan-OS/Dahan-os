@@ -1,0 +1,77 @@
+/* Prime Five Real Home Timelines: everything is scoped under .pft so the theme is untouched. */
+.pft{--pft-ink:#1d211b;--pft-soft:#5b6157;--pft-sage:#6d7f63;--pft-sage-ink:#f4f5ef;--pft-brass:#b08d57;--pft-tile:#f1efe9;--pft-line:#dcdcd4;--pft-gutter:clamp(16px,5%,64px);
+  container-type:inline-size;color:var(--pft-ink);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;background:#fff;overflow:hidden}
+.pft *,.pft *::before,.pft *::after{box-sizing:border-box;min-width:0}
+.pft img{display:block;max-width:100%;height:auto;margin:0;border:0;border-radius:0;box-shadow:none}
+.pft p{margin:0 0 14px;max-width:62ch;font-size:16px;line-height:1.6;color:inherit}
+.pft ul,.pft ol{margin:0;padding:0;list-style:none}
+.pft li{margin:0;padding:0}
+.pft li::marker{content:none}
+.pft figure{margin:0;padding:0}
+.pft a{color:inherit}
+.pft :focus-visible{outline:3px solid var(--pft-brass);outline-offset:3px}
+.pft .pft-h1,.pft .pft-h2,.pft .pft-num{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;color:inherit;text-transform:none;margin:0 0 12px;padding:0;border:0}
+.pft .pft-h1{font-size:clamp(32px,5cqi,52px)}
+.pft .pft-h2{font-size:clamp(28px,3.6cqi,40px)}
+.pft .pft-band{padding:clamp(32px,6cqi,72px) var(--pft-gutter)}
+.pft .pft-wrap{max-width:1240px;margin:0 auto}
+
+/* drag wipe */
+.pft .pft-hero{position:relative}
+.pft .pft-wipe{position:relative;overflow:hidden;background:#222;aspect-ratio:3/2;width:100%;touch-action:pan-y}
+.pft .pft-wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pft .pft-old{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.pft .pft-bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--pft-brass);pointer-events:none}
+.pft .pft-knob{position:absolute;top:50%;left:var(--x,50%);width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--pft-brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d211b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-5 6 5 6M15 6l5 6-5 6'/%3E%3C/svg%3E") center/26px no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none}
+.pft .pft-wipe input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:none;border:0}
+.pft .pft-wipe input:focus-visible~.pft-knob{outline:3px solid #fff;outline-offset:3px}
+.pft .pft-tag{position:absolute;top:14px;padding:6px 12px;font-size:14px;font-weight:600;line-height:1.3;background:rgba(255,255,255,.92);color:var(--pft-ink);pointer-events:none}
+.pft .pft-l{left:14px}
+.pft .pft-r{right:14px;background:var(--pft-brass)}
+.pft .pft-card{position:absolute;left:var(--pft-gutter);bottom:clamp(16px,4cqi,48px);max-width:min(480px,calc(100% - 32px));background:var(--pft-tile);padding:clamp(18px,2.4cqi,30px);border-top:6px solid var(--pft-brass)}
+.pft .pft-card p{color:var(--pft-soft);margin:0}
+
+/* label legend */
+.pft .pft-legend{background:var(--pft-sage);color:var(--pft-sage-ink)}
+.pft .pft-legend .pft-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(20px,4cqi,64px);align-items:start}
+.pft .pft-stages{display:grid;gap:10px}
+.pft .pft-stages li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
+.pft .pft-stages b{font-weight:600}
+
+/* projects */
+.pft .pft-proj{border-top:1px solid var(--pft-line)}
+.pft .pft-proj .pft-wrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:clamp(20px,4cqi,56px)}
+.pft .pft-num{font-size:clamp(72px,10cqi,128px);color:var(--pft-sage);margin:0}
+.pft .pft-street{font:600 18px/1.3 "Hanken Grotesk",system-ui,sans-serif;margin:4px 0 2px;padding:0;color:inherit;letter-spacing:0;text-transform:none}
+.pft .pft-kind{color:var(--pft-soft);font-size:15px;margin:0}
+.pft .pft-rail{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 18px;font-size:15px}
+.pft .pft-rail li{display:flex;align-items:center;gap:8px;color:var(--pft-soft)}
+.pft .pft-rail li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--pft-line);flex:none}
+.pft .pft-rail li.pft-on{color:var(--pft-ink);font-weight:500}
+.pft .pft-rail li.pft-on::before{background:var(--pft-brass);border-color:var(--pft-brass)}
+.pft .pft-views{position:relative;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.pft .pft-views>figure{flex:0 0 100%;scroll-snap-align:start}
+.pft .pft-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pft .pft-pair>div{position:relative}
+.pft .pft-pair img{aspect-ratio:3/2;width:100%;object-fit:cover}
+.pft figcaption{font-size:15px;color:var(--pft-soft);margin-top:10px}
+.pft .pft-controls{display:flex;align-items:center;gap:10px;margin-top:10px}
+.pft .pft-controls button{min-width:44px;height:44px;padding:0;border:1px solid var(--pft-line);border-radius:0;background:#fff;color:var(--pft-ink);font:20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:none;text-transform:none}
+.pft .pft-controls button:hover{border-color:var(--pft-brass);background:#fff;color:var(--pft-ink)}
+.pft .pft-controls span{font-size:15px;color:var(--pft-soft)}
+.pft .pft-note{font-size:15px;color:var(--pft-soft);border-left:3px solid var(--pft-brass);padding-left:12px;margin-top:14px}
+
+/* closing band */
+.pft .pft-cta{background:var(--pft-tile)}
+.pft .pft-cta .pft-wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+.pft .pft-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--pft-sage);color:var(--pft-sage-ink);text-decoration:none;font-weight:600;border:0;border-radius:0}
+.pft .pft-btn:hover,.pft .pft-btn:focus-visible{background:var(--pft-brass);color:var(--pft-ink)}
+
+/* narrow content areas and phones */
+@container (max-width: 760px){
+  .pft .pft-legend .pft-wrap,.pft .pft-proj .pft-wrap{grid-template-columns:minmax(0,1fr)}
+  .pft .pft-num{font-size:72px}
+  .pft .pft-card{position:static;max-width:none;border-top-width:4px}
+  .pft .pft-wipe{aspect-ratio:4/3}
+  .pft .pft-stages li{grid-template-columns:minmax(0,1fr);gap:2px}
+}
