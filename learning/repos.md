@@ -23,9 +23,9 @@ real estate deals, social content and video. Each was checked on GitHub
 | Repo | What tripped it | My read |
 |---|---|---|
 | anthropics/claude-plugins-official | YARA rule "tool metadata poisoning" in `.claude-plugin/marketplace.json` | Most likely a false alarm. It's Anthropic's official catalog of 316 plugins, and this project already uses a plugin from it. Each plugin would still be scanned when installed |
-| miron-tech/wholesaler-claude-skills | "Downloads and runs a script" in README.md | False alarm: the line is the official Claude Code installer (`claude.ai/install.sh`). Note: the kit needs a paid property-data API (free 500 credits, then $9/mo) |
 
 ## Looked at, skipped for now
+- miron-tech/wholesaler-claude-skills: skipped (Dec 19). The scanner flagged its README for a download-and-run command, which was the official Claude Code installer. It's a small, single-developer project and needs a paid property-data API ($9/mo after 500 free credits). The other construction and real estate packs cover similar ground.
 - modelcontextprotocol/servers, anthropics/claude-cookbooks: developer reference, not tools for us
 - remotion-dev/remotion: video in code; HyperFrames covers this
 - wshobson/agents: mostly software-dev agents
