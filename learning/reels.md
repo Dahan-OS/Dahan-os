@@ -1,0 +1,80 @@
+# Reel learning log
+
+Reels sent in for ideas on growing the Dahan-OS ecosystem. Each entry has what the
+reel actually says (pulled from its transcript and caption), the tools it names
+(checked on GitHub), and what we would need to learn to use it.
+
+Nothing here is installed yet. Each item needs a decision first.
+
+---
+
+## 1. Repo safety scanner (do this first)
+
+- Reel: https://www.instagram.com/reel/DdkERWoS28n/ (@jens.heitmann, Sep 21 2026, ~119K views)
+- Tool: **NVIDIA/SkillSpector** (https://github.com/NVIDIA/SkillSpector, ~30K stars, active)
+  Security scanner for Claude Code, Codex and MCP skills. It looks for prompt
+  injection, data exfiltration, malicious patterns and supply-chain risks before
+  you install something.
+
+**What the reel says to do**
+1. Install SkillSpector.
+2. Turn it into hooks that run a scan whenever Claude Code is about to clone a
+   GitHub repo or install a skill. In Claude Code these are `PreToolUse` hooks.
+3. Tune it down. Out of the box it is very sensitive and blocks almost
+   everything. Set it to stop only on high-severity prompt injection,
+   supply-chain attacks and known malware, so normal repos pass.
+
+**What we need to learn**
+- How Claude Code hooks work (`PreToolUse`, matching `git clone` / plugin and skill installs).
+- SkillSpector's CLI: how to scan a repo URL and how to set severity thresholds.
+- Where the hook lives: this repo's `.claude/settings.json` (only this project)
+  or user settings (every project).
+
+**Why it matters for us:** every other reel in this log means installing
+someone else's GitHub repo. This is the safety layer for all of them.
+
+**Gap:** the reel shows its setup prompt on screen, and the transcript doesn't
+capture it. We'd write our own instead.
+
+---
+
+## 2. AI video editor that learns editing styles
+
+- Reel: https://www.instagram.com/reel/Dg6L_6wx5ud/ (@jens.heitmann, Dec 13 2026, ~73K views)
+- Tools:
+  - **heygen-com/hyperframes** (https://github.com/heygen-com/hyperframes, ~110K stars, active)
+    Open-source AI video editor by HeyGen. It edits your own footage with Claude
+    Code: you write HTML and it renders MP4. It has a large library of editing
+    skills and a timeline to drag, trim, split and resize clips.
+  - **NiazMorshed2007/reanimate** (https://github.com/NiazMorshed2007/reanimate, ~4K stars)
+    A Claude Code skill that reverse-engineers an animation frame by frame
+    (caption pops, zooms) and checks that its copy moves the same as the original.
+
+**What the reel says to do (3 systems)**
+1. HyperFrames: gives Claude Code expert video-editing ability.
+2. ReAnimate: give it a reel whose edit you like, and it rebuilds that move.
+3. A "project framework": one library of saved moves plus B-roll. After each
+   video, Claude Code writes down every edit decision, and a note only becomes a
+   rule once you approve it. The reel doesn't name a repo for this. It's a
+   setup you build yourself.
+
+**What we need to learn**
+- HyperFrames basics: project layout, the HTML-to-MP4 render, running it locally.
+- ReAnimate: feeding it a reference clip and saving the result as a reusable move.
+- Designing the moves/B-roll library and the "approve before it becomes a rule"
+  notes file.
+
+**Fit for us:** good for Prime Five / Dahan project walkthroughs and
+before/after reels. It renders on your own computer, so it belongs on your
+machine, not in a cloud session. It overlaps with StoryCut and OpusClip, which
+are already connected. Decide whether we want full control (HyperFrames) or
+quick auto-clips (StoryCut/OpusClip).
+
+---
+
+## Pattern to watch for
+
+Both reels are from the same creator and follow one format: "share this reel to
+Claude Code and watch it build" plus "comment a word for my guide." The reel is
+the pitch, and the real setup is in the gated guide. We pull the tools and
+steps from the transcript ourselves, then check each repo before installing.
