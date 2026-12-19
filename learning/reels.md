@@ -78,3 +78,20 @@ Both reels are from the same creator and follow one format: "share this reel to
 Claude Code and watch it build" plus "comment a word for my guide." The reel is
 the pitch, and the real setup is in the gated guide. We pull the tools and
 steps from the transcript ourselves, then check each repo before installing.
+
+---
+
+## Downloaded and reviewed (Dec 19 2026)
+
+All three repos are cloned into `repos/`. The folder is gitignored, so it isn't
+pushed. Nothing has been installed or run.
+
+| Repo | Size | What it needs | Install-time scripts | Notes |
+|---|---|---|---|---|
+| NVIDIA/SkillSpector | 20 MB | Python 3.12–3.13 (`uv tool install skillspector`) | none | Apache 2.0. 71 patterns in 17 categories, a 0–100 risk score, and an optional LLM second pass. It can scan a Git URL directly. |
+| heygen-com/hyperframes | 396 MB | Node 22.19+ | none | Apache 2.0. Ships Claude Code skills: `/hyperframes`, `/reverse-any-video`, `/style-sampling`, `/slideshow`, `/figma`. It also has a free Studio app and a browser version. |
+| NiazMorshed2007/reanimate | 71 MB | Bun 1.1+, macOS/Linux | none | MIT. The first run downloads about 250 MB (ffmpeg-static and Playwright Chromium, both standard npm packages). It's built for web animations (CSS, GSAP, three.js) more than social-video edits. |
+
+Finding: for copying an editing style from a reel, HyperFrames' own
+`/reverse-any-video` skill is the closer fit. reanimate is mostly for cloning
+website animations.
