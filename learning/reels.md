@@ -95,3 +95,34 @@ pushed. Nothing has been installed or run.
 Finding: for copying an editing style from a reel, HyperFrames' own
 `/reverse-any-video` skill is the closer fit. reanimate is mostly for cloning
 website animations.
+
+---
+
+## SkillSpector installed and wired in (Dec 19 2026)
+
+- Installed with `uv tool install --python 3.13 skillspector` (v2.14.0).
+- Hook: `.claude/hooks/scan-before-install.py`, registered in `.claude/settings.json`
+  as a `PreToolUse` hook on Bash. It runs before `git clone` from GitHub,
+  `npx skills add owner/repo` and `claude plugin install owner/repo`.
+- It shallow-clones the repo to a temp folder and scans only what Claude Code
+  would load (SKILL.md folders, plugin, hooks and agent folders), so it takes
+  about 15 s for a small repo and about 2 min for HyperFrames.
+- It blocks only on strong signals (malware signatures, remote code execution,
+  obfuscation, typosquatting, secrets or files sent to the network, direct
+  prompt injection). Noisy rules (HTML comments, `.env` mentions) become a
+  heads-up.
+
+Test results:
+| Test | Result |
+|---|---|
+| reanimate | passed (13 s) |
+| heygen-com/hyperframes | passed with heads-ups (103 s). All were false alarms: HTML comments, and code that protects against `.npmrc` |
+| SkillSpector's own malicious sample skill | **blocked** (harmful-content injection, env-variable harvesting) |
+
+Lesson: out of the box SkillSpector says "DO NOT INSTALL" even for safe repos,
+because it counts "couldn't fully inspect a file" as HIGH. That's why the
+filter matters, exactly as the reel said.
+
+Limitation: SkillSpector is installed in this cloud container only. A new
+session won't have it until it's added to the environment's setup script.
+Until then, the hook warns "not scanned" and lets the install through.
