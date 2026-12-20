@@ -1,0 +1,6 @@
+.env
+*.env
+integrations/captures/*
+!integrations/captures/.gitkeep
+*.har
+*.flow
