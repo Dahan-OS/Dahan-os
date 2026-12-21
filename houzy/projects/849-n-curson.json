@@ -1,0 +1,48 @@
+{
+  "slug": "849-n-curson",
+  "name": "849 N Curson",
+  "area": "Los Angeles",
+  "type": "New construction",
+  "eyebrow": "Demolition to finished build",
+  "hook": "[One line on what makes this build special.]",
+  "scope": [
+    "[Scope item 1]",
+    "[Scope item 2]",
+    "[Scope item 3]"
+  ],
+  "details": [],
+  "photos": {
+    "cover": "finished-pool.jpg",
+    "detail1": "",
+    "detail2": "finished-interior.jpg"
+  },
+  "pairs": [
+    {
+      "kind": "process",
+      "labels": [
+        "Demolition",
+        "Finished"
+      ],
+      "view": "Side \u2192 Pool side",
+      "left": "demo-side.jpg",
+      "right": "finished-pool.jpg"
+    },
+    {
+      "kind": "process",
+      "labels": [
+        "Demolition",
+        "Finished"
+      ],
+      "view": "Main interior",
+      "left": "demo-angle2.jpg",
+      "right": "finished-interior.jpg"
+    }
+  ],
+  "credit": "",
+  "source": "Prime Five Real Home Timelines \u2014 First Finds (PDF, private source review)",
+  "verified": {
+    "process_photos": "Owner: PDF has real demo/framing photos paired with finished photos",
+    "pre_demo": "NONE FOUND YET \u2014 do not label anything 'Before'; use 'Under construction'"
+  },
+  "note": "PDF: finish photos are different views, not exact camera matches. Still need an intact pre-demolition photo."
+}

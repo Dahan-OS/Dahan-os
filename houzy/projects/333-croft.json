@@ -1,0 +1,48 @@
+{
+  "slug": "333-croft",
+  "name": "333 Croft",
+  "area": "Los Angeles",
+  "type": "New construction",
+  "eyebrow": "Demolition, framing and finish",
+  "hook": "[One line on what makes this build special.]",
+  "scope": [
+    "[Scope item 1]",
+    "[Scope item 2]",
+    "[Scope item 3]"
+  ],
+  "details": [],
+  "photos": {
+    "cover": "finished-street.jpg",
+    "detail1": "",
+    "detail2": "finished-patio.jpg"
+  },
+  "pairs": [
+    {
+      "kind": "process",
+      "labels": [
+        "Demolition",
+        "Finished"
+      ],
+      "view": "Street",
+      "left": "demo-structure.jpg",
+      "right": "finished-street.jpg"
+    },
+    {
+      "kind": "process",
+      "labels": [
+        "Framing",
+        "Finished"
+      ],
+      "view": "Back patio",
+      "left": "framing-floor.jpg",
+      "right": "finished-patio.jpg"
+    }
+  ],
+  "credit": "",
+  "source": "Prime Five Real Home Timelines \u2014 First Finds (PDF, private source review)",
+  "verified": {
+    "process_photos": "Owner: PDF has real demo/framing photos paired with finished photos",
+    "pre_demo": "NONE FOUND YET \u2014 do not label anything 'Before'; use 'Under construction'"
+  },
+  "note": "PDF: same project, not exact matched angles. Demolition photo is not an intact before image."
+}

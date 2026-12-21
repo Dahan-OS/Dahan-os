@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Houzy — sector post template</title>
+<link rel="stylesheet" href="../brand/tokens.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%}
+  body{font-family:var(--font-body);background:var(--obsidian);color:var(--white);overflow:hidden}
+  .card{position:relative;width:100vw;height:100vh;overflow:hidden}
+  /* Photo slot: set data-photo on body or ?photo=URL to use a real project image */
+  .photo{position:absolute;inset:0;background-size:cover;background-position:center}
+  .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .art svg{width:100%;height:100%}
+  .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,22,26,.55) 0%,rgba(20,22,26,0) 30%,rgba(20,22,26,0) 45%,rgba(20,22,26,.92) 100%)}
+  .m{--pad:6.5vw;position:absolute;inset:var(--pad);display:flex;flex-direction:column;justify-content:space-between}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-family:var(--font-display);font-size:4.4vmin;letter-spacing:.06em}
+  .logo b{color:var(--accent);font-weight:600}
+  .tag{font-size:2.1vmin;letter-spacing:.32em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);padding:1.1vmin 2vmin}
+  .bottom{max-width:88%}
+  .eyebrow{font-size:2.2vmin;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:2.4vmin;display:flex;align-items:center;gap:2vmin}
+  .eyebrow:before{content:"";width:8vmin;height:2px;background:var(--accent)}
+  h1{font-family:var(--font-display);font-weight:500;font-size:9vmin;line-height:1.02;letter-spacing:-.01em;margin-bottom:2.6vmin}
+  h1 em{font-style:italic;color:var(--travertine)}
+  p{font-size:2.7vmin;line-height:1.5;color:rgba(255,255,255,.82);max-width:62ch;font-weight:300}
+  .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4vmin;font-size:2vmin;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+  .cta{color:var(--white);border-bottom:2px solid var(--accent);padding-bottom:.6vmin}
+  .concept{position:absolute;right:6.5vw;top:50%;transform:rotate(90deg) translateX(50%);transform-origin:right top;font-size:1.6vmin;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+  /* wide format tweaks */
+  body.wide h1{font-size:10vmin} body.wide p{display:none} body.wide .bottom{max-width:58%} body.wide .concept{display:none} body.wide .art svg{position:absolute;top:22%;right:3%;height:76%;width:60%} body.tall .art svg{position:absolute;top:14%;left:0;height:52%}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="photo" id="photo"></div>
+  <div class="art" id="art"></div>
+  <div class="shade"></div>
+  <div class="m">
+    <div class="top">
+      <div class="logo">PRIME <b>FIVE</b> HOMES</div>
+      <div class="tag" id="tag"></div>
+    </div>
+    <div class="bottom">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="headline"></h1>
+      <p id="body"></p>
+      <div class="foot"><span>primefivehomes.com</span><span class="cta" id="cta"></span></div>
+    </div>
+  </div>
+  <div class="concept" id="concept">Concept rendering</div>
+</div>
+<script>
+const S = {
+  houses:{tag:"Residential",eyebrow:"Custom homes · Remodels",headline:"Built around <em>the way you live.</em>",body:"Hillside residences and full-scale remodels across Los Angeles, from first sketch to final walkthrough.",cta:"Book a consultation",sky:["#2a2620","#b0895a"],accent:"#B08D57"},
+  condos:{tag:"Multifamily",eyebrow:"Condominiums",headline:"Home, <em>elevated.</em>",body:"Boutique condominium buildings with rooftop living, considered layouts and hotel-grade finishes.",cta:"Join the interest list",sky:["#141a26","#4c5a78"],accent:"#B08D57"},
+  hotels:{tag:"Hospitality",eyebrow:"Hotels & resorts",headline:"Arrive somewhere <em>unforgettable.</em>",body:"Hospitality spaces designed for the moment guests walk in, and built to perform for operators.",cta:"Partner with us",sky:["#1d1712","#7a5a3a"],accent:"#C9A46A"},
+  parks:{tag:"Outdoor & Parks",eyebrow:"Landscapes · Public space",headline:"Spaces that bring <em>people together.</em>",body:"Backyards, courtyards and neighbourhood parks with native planting, shade and light.",cta:"Plan your outdoor space",sky:["#1b211a","#6f7d5f"],accent:"#9DAE86"},
+  schools:{tag:"Education",eyebrow:"Schools & campuses",headline:"Better places <em>to learn.</em>",body:"Daylit classrooms, outdoor learning courtyards and safe, welcoming campuses for the next generation.",cta:"Building for communities",sky:["#151b1f","#5c7480"],accent:"#B08D57"}
+};
+// Line-art placeholders shown until a real project photo is dropped in.
+const ART = {
+  houses:`<g><rect x="180" y="560" width="760" height="230"/><rect x="380" y="430" width="420" height="130"/><line x1="140" y1="430" x2="860" y2="430"/><line x1="100" y1="560" x2="1000" y2="560"/><line x1="140" y1="790" x2="1000" y2="790"/><rect x="420" y="455" width="340" height="105" class="g"/><rect x="230" y="600" width="300" height="190" class="g"/><rect x="580" y="600" width="300" height="160" class="g"/><line x1="680" y1="455" x2="680" y2="560"/><line x1="380" y1="600" x2="380" y2="790"/><line x1="200" y1="820" x2="900" y2="820" class="w"/><line x1="240" y1="840" x2="860" y2="840" class="w"/></g>`,
+  condos:`<g><rect x="380" y="200" width="320" height="600"/>${Array.from({length:10},(_,i)=>`<line x1="380" y1="${250+i*55}" x2="700" y2="${250+i*55}"/>`).join('')}${Array.from({length:10},(_,i)=>`<rect x="400" y="${258+i*55}" width="280" height="38" class="g"/>`).join('')}<rect x="720" y="420" width="200" height="380"/><rect x="200" y="500" width="160" height="300"/><line x1="100" y1="800" x2="1000" y2="800"/><line x1="380" y1="200" x2="380" y2="170"/><line x1="380" y1="170" x2="720" y2="170"/></g>`,
+  hotels:`<g><path d="M200 800 V420 Q540 180 880 420 V800"/><path d="M260 800 V450 Q540 250 820 450 V800" class="g"/>${[340,440,540,640,740].map(x=>`<line x1="${x}" y1="${x==540?310:360}" x2="${x}" y2="800"/>`).join('')}<line x1="120" y1="800" x2="960" y2="800"/><rect x="470" y="640" width="140" height="160"/><line x1="160" y1="830" x2="920" y2="830" class="w"/></g>`,
+  parks:`<g><circle cx="300" cy="520" r="110"/><line x1="300" y1="630" x2="300" y2="760"/><circle cx="760" cy="480" r="140"/><line x1="760" y1="620" x2="760" y2="760"/><circle cx="540" cy="580" r="70" class="g"/><line x1="540" y1="650" x2="540" y2="760"/><path d="M100 760 Q540 700 980 760"/><path d="M380 900 Q540 780 700 760" /><path d="M300 900 Q520 790 660 760" class="w"/><rect x="440" y="700" width="200" height="8"/></g>`,
+  schools:`<g><rect x="160" y="480" width="760" height="300"/><path d="M160 480 L540 330 L920 480"/>${[220,340,460,620,740,860].map(x=>`<rect x="${x-10}" y="540" width="70" height="90" class="g"/>`).join('')}<rect x="490" y="640" width="100" height="140"/><rect x="510" y="380" width="60" height="60" class="g"/><line x1="100" y1="780" x2="980" y2="780"/><line x1="540" y1="330" x2="540" y2="260"/><path d="M540 260 L600 280 L540 300"/></g>`
+};
+const q = new URLSearchParams(location.search);
+const key = q.get('sector')||'houses', d = S[key];
+document.documentElement.style.setProperty('--accent', d.accent);
+for (const k of ['tag','eyebrow','cta']) document.getElementById(k).textContent = q.get(k)||d[k];
+document.getElementById('headline').innerHTML = q.get('headline')||d.headline;
+document.getElementById('body').textContent = q.get('body')||d.body;
+if (q.get('wide')) document.body.classList.add('wide');
+if (innerHeight/innerWidth > 1.5) document.body.classList.add('tall');
+const photo = q.get('photo') || document.body.dataset.photo;
+if (photo){
+  document.getElementById('photo').style.backgroundImage = `url("${photo}")`;
+  if (!q.get('concept')) document.getElementById('concept').remove();
+} else {
+  const A=document.getElementById('art'); A.style.background=`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><path d='M40 0H0V40' fill='none' stroke='rgba(255,255,255,.05)'/></svg>"), linear-gradient(180deg,${d.sky[0]},${d.sky[1]} 70%,#14161A)`;
+  A.innerHTML = `<svg viewBox="0 0 1080 1080" preserveAspectRatio="${q.get('wide')?'xMaxYMax meet':(innerHeight/innerWidth>1.5?'xMidYMid meet':'xMidYMin meet')}">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.sky[0]}"/><stop offset="1" stop-color="${d.sky[1]}"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1"/></pattern></defs>
+    
+    <style>g{fill:none;stroke:rgba(255,255,255,.78);stroke-width:2.2} .g{fill:rgba(255,236,200,.13);stroke:rgba(255,255,255,.55)} .w{stroke:rgba(255,255,255,.3)}</style>
+    <g transform="translate(108,30) scale(.8)">${ART[key]}</g></svg>`;
+}
+</script>
+</body>
+</html>
