@@ -4,3 +4,8 @@ integrations/captures/*
 !integrations/captures/.gitkeep
 *.har
 *.flow
+accounts.toml
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/

@@ -32,6 +32,10 @@ Buffer free plan: 3 channels, 10 scheduled posts, 0 API credits.
 | Notion, Gmail, Google Drive/Calendar, Dropbox, Canva | connected |
 | HubSpot, Slack, Trello, monday, QuickBooks, Stripe, Square, Zoom... | plugin servers blocked by session network allowlist |
 
+## Status
+
+Social publisher: see `integrations/social/README.md`.
+
 ## Approach
 
 1. Prefer official APIs (Graph API, YouTube Data API, GBP API) with our own OAuth apps.

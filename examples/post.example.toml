@@ -1,0 +1,12 @@
+targets = ["primefive_fb", "primefive_ig", "primefive_gbp"]
+text = """
+Framing is up at 849 Curson. Here's the view from the second floor.
+"""
+link = "https://www.primefivehomes.com/849curson"
+
+[[media]]
+kind = "image"
+url = "https://example.com/849-curson-framing.jpg"
+
+[overrides]
+primefive_ig = "Framing is up at 849 Curson. #primefivehomes #losangeles #custombuild"

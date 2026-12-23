@@ -1,0 +1,29 @@
+# Copy to accounts.toml (gitignored) and fill in IDs. Tokens are never stored here:
+# token_env names the environment variable that holds each token.
+
+[primefive_fb]
+platform = "facebook"
+page_id = "FILL_ME"
+token_env = "META_TOKEN_PRIMEFIVE"     # long-lived Page access token
+
+[primefive_ig]
+platform = "instagram"
+ig_user_id = "FILL_ME"                 # IG business account linked to the Page
+token_env = "META_TOKEN_PRIMEFIVE"
+
+[dbp_fb]
+platform = "facebook"
+page_id = "FILL_ME"
+token_env = "META_TOKEN_DBP"
+
+[primefive_yt]
+platform = "youtube"
+token_env = "GOOGLE_TOKEN_PRIMEFIVE"   # OAuth token, scope youtube.upload
+privacy = "public"
+
+[primefive_gbp]
+platform = "gbp"
+account_id = "FILL_ME"
+location_id = "FILL_ME"
+token_env = "GOOGLE_TOKEN_PRIMEFIVE"   # scope business.manage
+cta = "LEARN_MORE"
