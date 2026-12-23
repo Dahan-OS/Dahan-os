@@ -1,0 +1,20 @@
+# Copy to workflow.toml (gitignored).
+log = "content/leads.jsonl"
+
+[business]
+name = "Prime Five Homes"
+signature = """Mayer Dahan
+Prime Five Homes
+primefivehomes.com"""
+call_line = "If it's easier, reply with a couple of times that work for a quick call this week."
+
+[notion]
+database_id = "FILL_ME"          # the Leads database (share it with your Notion integration)
+token_env = "NOTION_TOKEN"       # internal integration secret
+# Override any column name if your database differs:
+# [notion.properties]
+# type = "Project Type"
+
+[gmail]
+refresh_token_env = "GOOGLE_REFRESH_GMAIL"   # dahan-os auth google --scopes gmail --name gmail
+from = "info@primefivehomes.com"

@@ -30,6 +30,7 @@ GOOGLE_SCOPES = {
     "youtube": "https://www.googleapis.com/auth/youtube.upload",
     "youtube-read": "https://www.googleapis.com/auth/youtube.readonly",
     "gbp": "https://www.googleapis.com/auth/business.manage",
+    "gmail": "https://www.googleapis.com/auth/gmail.compose",
 }
 
 

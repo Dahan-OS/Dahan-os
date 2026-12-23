@@ -1,0 +1,45 @@
+# Publishes due posts from content/queue. Manual only until tokens exist.
+# To automate: add the repo secrets below, then uncomment the schedule.
+# Note: the repo is public, so keep the queue + state in a private repo or
+# commit only posts you're happy to show before they go out.
+name: post-queue
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Actually publish (otherwise dry run)"
+        type: boolean
+        default: false
+  # schedule:
+  #   - cron: "*/15 * * * *"
+permissions:
+  contents: write   # commits content/queue/state.json so reruns never double-post
+concurrency: post-queue
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Write accounts file
+        run: printf '%s' "$ACCOUNTS_TOML" > accounts.toml
+        env:
+          ACCOUNTS_TOML: ${{ secrets.ACCOUNTS_TOML }}
+      - name: Run queue
+        run: dahan-os queue run --dir content/queue ${{ inputs.live && '--live' || '' }}
+        env:
+          META_TOKEN_PRIMEFIVE: ${{ secrets.META_TOKEN_PRIMEFIVE }}
+          META_TOKEN_DBP: ${{ secrets.META_TOKEN_DBP }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_PRIMEFIVE: ${{ secrets.GOOGLE_REFRESH_PRIMEFIVE }}
+      - name: Save state
+        if: always() && inputs.live
+        run: |
+          git config user.name "dahan-os bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f content/queue/state.json 2>/dev/null || exit 0
+          git diff --cached --quiet || git commit -m "queue: record published posts" && git push
