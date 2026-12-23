@@ -1,0 +1,21 @@
+project  = "849 Curson"
+campaign = "849curson"
+link     = "https://www.primefivehomes.com/849curson"
+targets  = ["primefive_fb", "primefive_ig", "primefive_gbp"]
+start    = "2027-01-04"
+times    = ["09:30", "18:00"]
+days     = ["mon", "wed", "fri"]
+tz       = "America/Los_Angeles"
+hashtags = ["primefivehomes", "losangeles", "custombuild", "midcitylosangeles"]
+
+[[posts]]
+text  = "Framing is up at 849 Curson. Second-floor view, looking north."
+media = ["https://www.dropbox.com/s/EXAMPLE/framing.jpg?dl=0"]
+
+[[posts]]
+text  = "Windows went in this week. Here's how the light lands in the main living space."
+media = ["https://www.dropbox.com/s/EXAMPLE/windows-1.jpg?dl=0", "https://www.dropbox.com/s/EXAMPLE/windows-2.jpg?dl=0"]
+
+[[posts]]
+text = "Planning a custom build or renovation in LA? Start a project inquiry."
+link = "https://www.primefivehomes.com/contactus"

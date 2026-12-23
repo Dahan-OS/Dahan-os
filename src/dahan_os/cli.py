@@ -134,6 +134,16 @@ def cmd_stats(a) -> int:
     return 0
 
 
+def cmd_plan(a) -> int:
+    from .social.plan import write
+    files = write(a.brief, a.dir, overwrite=a.overwrite)
+    for f in files:
+        load_post(str(f))  # fail loudly if anything generated is malformed
+        print(f"wrote {f}")
+    print(f"{len(files)} post file(s). Check with: dahan-os queue list --dir {a.dir}")
+    return 0
+
+
 def cmd_reply(a) -> int:
     from .social.reply import Replier
     accounts = load_accounts(a.accounts)
@@ -204,6 +214,12 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--limit", type=int, default=10)
     st.add_argument("--json", action="store_true")
     st.set_defaults(fn=cmd_stats)
+
+    pl = sub.add_parser("plan", help="turn a project brief into dated queue files")
+    pl.add_argument("brief")
+    pl.add_argument("--dir", default="content/queue")
+    pl.add_argument("--overwrite", action="store_true")
+    pl.set_defaults(fn=cmd_plan)
 
     rp = sub.add_parser("reply", help="answer one comment or review (ref from inbox --json)")
     rp.add_argument("account")
