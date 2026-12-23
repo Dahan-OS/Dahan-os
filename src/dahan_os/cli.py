@@ -31,7 +31,8 @@ def load_post(path: str) -> Post:
         raise SystemExit(f"{path}: publish_at needs a UTC offset, e.g. 2027-01-05T09:00:00-08:00")
     return Post(text=d["text"].strip(), targets=d["targets"],
                 media=[Media(**m) for m in d.get("media", [])], link=d.get("link"),
-                title=d.get("title"), publish_at=when, overrides=d.get("overrides", {}))
+                title=d.get("title"), publish_at=when, overrides=d.get("overrides", {}),
+                campaign=d.get("campaign"), utm=d.get("utm", True))
 
 
 def need(env: str, prompt: str | None = None) -> str:
@@ -133,6 +134,23 @@ def cmd_stats(a) -> int:
     return 0
 
 
+def cmd_reply(a) -> int:
+    from .social.reply import Replier
+    accounts = load_accounts(a.accounts)
+    if a.account not in accounts:
+        raise SystemExit(f"{a.account}: not in {a.accounts}")
+    r = Replier(a.account, accounts[a.account], httpx.Client(timeout=30), dry_run=not a.live)
+    try:
+        rid = r.reply(a.ref, a.text)
+    except Exception as e:
+        print(f"FAILED: {e}", file=sys.stderr)
+        return 1
+    print(f"[{'LIVE' if a.live else 'DRY RUN'}] {a.account}: ok {rid}")
+    for line in r.plan:
+        print(f"    {line}")
+    return 0
+
+
 def cmd_lead(a) -> int:
     from .workflow.leads import run_lead_cli
     return run_lead_cli(a)
@@ -186,6 +204,14 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("--limit", type=int, default=10)
     st.add_argument("--json", action="store_true")
     st.set_defaults(fn=cmd_stats)
+
+    rp = sub.add_parser("reply", help="answer one comment or review (ref from inbox --json)")
+    rp.add_argument("account")
+    rp.add_argument("ref")
+    rp.add_argument("text")
+    rp.add_argument("--accounts", default="accounts.toml")
+    rp.add_argument("--live", action="store_true")
+    rp.set_defaults(fn=cmd_reply)
 
     ld = sub.add_parser("lead", help="normalize a lead and file it (dry run by default)")
     ld.add_argument("source", help="JSON file, .eml file, or - for stdin")

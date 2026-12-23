@@ -23,6 +23,8 @@ class Post:
     title: str | None = None  # YouTube title
     publish_at: datetime | None = None  # timezone-aware; None = now
     overrides: dict[str, str] = field(default_factory=dict)  # per-target text
+    campaign: str | None = None  # utm_campaign; links get utm_source per platform
+    utm: bool = True
 
 
 @dataclass

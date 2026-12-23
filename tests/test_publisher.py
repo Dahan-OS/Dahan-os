@@ -101,7 +101,7 @@ def test_gbp_post_with_cta():
     pub, seen = live(lambda r: httpx.Response(200, json={"name": "accounts/A1/locations/L1/localPosts/9"}))
     [r] = pub.publish(Post("news", ["gbp"], media=[IMG], link="https://p5.test"))
     body = json.loads(seen[0].content)
-    assert r.ok and body["callToAction"]["url"] == "https://p5.test" and body["media"][0]["sourceUrl"]
+    assert r.ok and body["callToAction"]["url"].startswith("https://p5.test?utm_source=google_business") and body["media"][0]["sourceUrl"]
 
 
 def test_one_failure_does_not_stop_others():
