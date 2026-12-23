@@ -42,7 +42,11 @@ class Adapter:
             raise ApiError(f"{method} {url} -> {r.status_code}: {r.text[:500]}")
         return r
 
+    _google_cache: dict[str, tuple[str, float]] = {}
+
     def token(self) -> str:
+        if "refresh_token_env" in self.account:
+            return self._google_token()
         env = self.account["token_env"]
         val = os.environ.get(env)
         if val:
@@ -50,6 +54,23 @@ class Adapter:
         if self.dry_run:
             return "<dry-run>"
         raise ApiError(f"{self.name}: set ${env} (token_env in accounts.toml)")
+
+    def _google_token(self) -> str:
+        """Mint an access token from a stored refresh token (cached until near expiry)."""
+        env = self.account["refresh_token_env"]
+        rt = os.environ.get(env)
+        cid, sec = os.environ.get("GOOGLE_CLIENT_ID"), os.environ.get("GOOGLE_CLIENT_SECRET")
+        if not (rt and cid and sec):
+            if self.dry_run:
+                return "<dry-run>"
+            raise ApiError(f"{self.name}: set ${env}, $GOOGLE_CLIENT_ID and $GOOGLE_CLIENT_SECRET")
+        hit = self._google_cache.get(env)
+        if hit and hit[1] > time.time():
+            return hit[0]
+        from ..auth import google_refresh  # local import: auth imports social
+        tok = google_refresh(self.client, cid, sec, rt)
+        self._google_cache[env] = tok
+        return tok[0]
 
     def bearer(self) -> dict:
         return {"Authorization": f"Bearer {self.token()}"}

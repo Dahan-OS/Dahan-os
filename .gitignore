@@ -9,3 +9,6 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .venv/
+content/
+.secrets.env
+workflow.toml
