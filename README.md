@@ -6,7 +6,9 @@ Automation for Prime Five Homes, Dahan Properties and The Dream Builders Project
 |---|---|---|
 | `dahan-os post <post.toml>` | one post to FB / IG / YouTube / Business Profile | `--live` only |
 | `dahan-os queue list\|run` | publish due posts from `content/queue/`, never twice | `--live` only |
+| `dahan-os plan <brief.toml>` | project brief → dated queue files | local files |
 | `dahan-os inbox [--unanswered]` | comments + reviews across accounts | read-only |
+| `dahan-os reply <acct> <ref> "text"` | answer a comment or review | `--live` only |
 | `dahan-os stats` | recent post likes/comments/shares | read-only |
 | `dahan-os lead <file>` | clean, score, file a lead; draft a follow-up | `--live` only, drafts never sent |
 | `dahan-os serve` | webhook receiver for form leads | `--live` only |
