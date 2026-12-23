@@ -13,7 +13,7 @@ keep account IDs, tokens, emails and captured traffic out of git.
 | YouTube | two Prime Five Google accounts | Windsor.ai `youtube`; Zapier | analytics | upload, metadata, thumbnails, playlists, comments |
 | X (Twitter) | MayerDahan | Buffer | — | posts (queue) |
 | Google Business Profile | Prime Five Homes | Windsor.ai; Porter | profile, reviews | local posts, review replies, hours, services |
-| TikTok | — | small-business plugin (failed to connect: proxy) | | |
+| TikTok | — | small-business plugin (host now allowed in the Dahan-os environment) | | |
 
 Buffer free plan: 3 channels, 10 scheduled posts, 0 API credits.
 
@@ -30,11 +30,25 @@ Buffer free plan: 3 channels, 10 scheduled posts, 0 API credits.
 |---|---|
 | Zapier | connected (Gmail, FB Pages, IG Business, YouTube, Squarespace Forms, Wave) |
 | Notion, Gmail, Google Drive/Calendar, Dropbox, Canva | connected |
-| HubSpot, Slack, Trello, monday, QuickBooks, Stripe, Square, Zoom... | plugin servers blocked by session network allowlist |
+| HubSpot, Slack, Trello, monday, QuickBooks, Stripe, Square, PayPal, Zoom, Gusto, Atlassian, Expensify, Ramp, Wix, Shopify, Zoho CRM, Xero | hosts allowed in the Dahan-os cloud environment; connect in the next fresh session |
+| Airwallex, MYOB, Zoho Books/Desk/Projects, Emergent, RingEX | still blocked (20-host limit); swap in if needed |
 
 ## Status
 
 Social publisher: see `integrations/social/README.md`.
+
+### Pending credentials (on hold until the setup is settled)
+| Token | Env var | Needed for | Status |
+|---|---|---|---|
+| Meta Page token (Prime Five) | `META_TOKEN_PRIMEFIVE` | FB + IG posting | pending: create Meta app |
+| Meta Page token (Dream Builders) | `META_TOKEN_DBP` | FB + IG posting | pending |
+| Google OAuth (Prime Five) | `GOOGLE_TOKEN_PRIMEFIVE` | YouTube upload, GBP posts | pending: OAuth client + GBP API access request |
+
+Until these exist, run everything as a dry run (the default).
+
+### Cloud environment
+Sessions on this repo use the personal **Dahan-os** environment: Meta Graph hosts plus the
+business-tool connector hosts above are allowed, and a setup script installs the package into `.venv`.
 
 ## Approach
 
