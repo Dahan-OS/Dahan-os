@@ -38,3 +38,10 @@ def test_publisher_applies_per_platform(monkeypatch):
     g = json.loads(seen[1].content)
     assert "utm_source=google_business" in g["callToAction"]["url"] and "utm_source=google_business" in g["summary"]
     assert post.link == "https://p5.test/849"  # original untouched
+
+
+def test_tag_text_only_whole_links():
+    from dahan_os.social.links import tag_text
+    t = tag_text("Home: https://p5.test and project https://p5.test/849curson.", "https://p5.test", "https://p5.test?utm_source=x")
+    assert t == "Home: https://p5.test?utm_source=x and project https://p5.test/849curson."
+    assert tag_text("See https://p5.test/849.", "https://p5.test/849", "T") == "See T."

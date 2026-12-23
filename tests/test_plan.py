@@ -19,3 +19,10 @@ def test_plan_writes_valid_spaced_posts(tmp_path):
     assert "primefive_ig" not in posts[2].targets  # no media -> no IG
     assert posts[2].link.endswith("/contactus")
     assert write(str(EX), str(tmp_path)) == []  # existing files kept
+
+
+def test_plan_escapes_text(tmp_path):
+    brief = tmp_path / "b.toml"
+    brief.write_text('targets = ["fb"]\nstart = 2027-01-04\n[[posts]]\ntext = \'Before\\After "quoted" C:\\new\'\n')
+    [f] = write(str(brief), str(tmp_path / "q"))
+    assert load_post(str(f)).text == 'Before\\After "quoted" C:\\new'

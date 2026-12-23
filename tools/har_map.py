@@ -2,10 +2,11 @@
 
     python tools/har_map.py session.har [--host graph.facebook.com] [--json]
 
-Groups requests by method + path template (numeric IDs, UUIDs and long tokens become
-{id}), and lists query keys, body keys, and status codes. Header values, cookies,
-query/body values are dropped, so the output is safe to commit. Keep the .har itself
-out of git (it holds your session cookies).
+Groups requests by method + path template and lists query keys, body keys, and status
+codes. Only short word-like path segments, parameter names and JSON keys survive;
+everything else becomes {id} or <key>, and header values, cookies, credentials in the
+host and all query/body values are dropped. Skim the output before committing it anyway.
+Keep the .har itself out of git (it holds your session cookies).
 """
 from __future__ import annotations
 
@@ -14,26 +15,36 @@ import json
 import re
 import sys
 from collections import defaultdict
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import urlsplit
 
-ID_PATTERNS = [
-    re.compile(r"^\d{3,}(_\d+)?$"),                                  # 1234, 123_456
-    re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I),
-    re.compile(r"^[0-9a-f]{16,}$", re.I),                            # hex ids
-    re.compile(r"^[A-Za-z0-9_-]{20,}$"),                             # opaque tokens
-]
+# A path segment is kept only if it looks like a route word (letters first, short, no
+# digits runs, no dots/@/=/+) or an API version. Anything else could be data.
+WORD = re.compile(r"^[a-z][a-z_-]{0,29}[0-9]?$", re.I)
+VERSION = re.compile(r"^v\d{1,2}(\.\d{1,2})?$")
+NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-\[\]]{0,39}$")  # parameter / JSON key names
 SKIP_EXT = (".js", ".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".woff", ".woff2", ".ico", ".mp4", ".webp")
 
 
 def template(path: str) -> str:
-    return "/".join("{id}" if any(p.match(s) for p in ID_PATTERNS) else s for s in path.split("/"))
+    return "/".join(s if (not s or WORD.match(s) or VERSION.match(s)) else "{id}" for s in path.split("/"))
+
+
+def param_names(qs: str) -> set[str]:
+    """Names from a=b&c=d; parts without '=' are values (tokens), not names."""
+    out = set()
+    for part in qs.split("&"):
+        if "=" not in part:
+            continue
+        k = part.split("=", 1)[0]
+        out.add(k if NAME.match(k) else "<key>")
+    return out
 
 
 def body_keys(post: dict | None) -> set[str]:
     if not post:
         return set()
     if post.get("params"):
-        return {p["name"] for p in post["params"]}
+        return {p["name"] if NAME.match(p["name"]) else "<key>" for p in post["params"]}
     text = post.get("text") or ""
     mime = post.get("mimeType", "")
     if "json" in mime:
@@ -42,10 +53,10 @@ def body_keys(post: dict | None) -> set[str]:
         except ValueError:
             return {"<unparsed json>"}
         if isinstance(d, dict):
-            return set(d)
+            return {k if NAME.match(k) else "<key>" for k in d}
         return {"<json list>"}
     if "x-www-form-urlencoded" in mime:
-        return {k for k, _ in parse_qsl(text, keep_blank_values=True)}
+        return param_names(text)
     return {f"<{mime or 'raw'}>"} if text else set()
 
 
@@ -55,13 +66,14 @@ def build(har: dict, host_filter: str | None = None) -> list[dict]:
     for e in har["log"]["entries"]:
         req = e["request"]
         u = urlsplit(req["url"])
-        if host_filter and host_filter not in u.netloc:
+        if host_filter and host_filter not in (u.hostname or ""):
             continue
         if u.path.lower().endswith(SKIP_EXT):
             continue
-        ep = eps[(req["method"], u.netloc, template(u.path))]
+        host = u.hostname or ""  # drops any user:password@ and port
+        ep = eps[(req["method"], host, template(u.path))]
         ep["count"] += 1
-        ep["query"] |= {k for k, _ in parse_qsl(u.query, keep_blank_values=True)}
+        ep["query"] |= param_names(u.query)
         ep["body"] |= body_keys(req.get("postData"))
         ep["status"].add(e["response"]["status"])
         names = {h["name"].lower() for h in req.get("headers", [])}

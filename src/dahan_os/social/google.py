@@ -38,10 +38,11 @@ class YouTube(Adapter):
         if self.dry_run:
             self.plan.append(f"PUT <upload-session-url> ({size} bytes from {path.name})")
             return "<youtube-video-id>"
+        self.committing = True
         r = self.client.put(session, content=path.read_bytes(),
                             headers={**self.bearer(), "Content-Type": "video/*"}, timeout=None)
         if r.status_code >= 400:
-            raise ApiError(f"youtube upload -> {r.status_code}: {r.text[:500]}")
+            raise ApiError(f"youtube upload -> {r.status_code}: {r.text[:500]}", r.status_code)
         return r.json()["id"]
 
 
@@ -60,5 +61,5 @@ class BusinessProfile(Adapter):
             body["callToAction"] = {"actionType": self.account.get("cta", "LEARN_MORE"), "url": post.link}
         r = self.call("POST", f"{self.BASE}/accounts/{a}/locations/{loc}/localPosts", json=body,
                       headers=self.bearer(),
-                      fake={"name": f"accounts/{a}/locations/{loc}/localPosts/<id>"})
+                      fake={"name": f"accounts/{a}/locations/{loc}/localPosts/<id>"}, commit=True)
         return self.body(r)["name"]

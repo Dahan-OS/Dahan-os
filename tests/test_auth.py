@@ -54,3 +54,30 @@ def test_google_refresh_used_by_adapter(monkeypatch):
     pub.publish(Post("b", ["gbp"]))
     assert [r.url.host for r in seen].count("oauth2.googleapis.com") == 1  # cached
     assert seen[-1].headers["authorization"] == "Bearer fresh"
+
+
+def test_dry_run_never_refreshes_google(monkeypatch):
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "cid")
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", "sec")
+    monkeypatch.setenv("RT", "refresh")
+    from dahan_os.social.base import Adapter
+    Adapter._google_cache.clear()
+
+    def h(req):
+        raise AssertionError(f"network in dry run: {req.url}")
+    acct = {"gbp": {"platform": "gbp", "account_id": "A", "location_id": "L", "refresh_token_env": "RT"}}
+    [r] = Publisher(acct, client=httpx.Client(transport=httpx.MockTransport(h))).publish(Post("a", ["gbp"]))
+    assert r.ok
+
+
+def test_secrets_file_never_world_readable(tmp_path, monkeypatch):
+    import stat as st
+    seen = []
+    real_open = os.open
+
+    def spy(path, flags, mode=0o777, *a, **k):
+        seen.append(mode)
+        return real_open(path, flags, mode, *a, **k)
+    monkeypatch.setattr(os, "open", spy)
+    auth.save_secrets({"K": "v"}, tmp_path / ".secrets.env")
+    assert seen and all(m & (st.S_IRWXG | st.S_IRWXO) == 0 for m in seen)

@@ -16,13 +16,13 @@ class Replier(Adapter):
         if not text.strip() or len(text) > LIMITS[p]:
             raise ValueError(f"{p}: reply must be 1-{LIMITS[p]} chars")
         if p == "facebook":
-            r = self.call("POST", f"{graph()}/{ref}/comments", data={"message": text, "access_token": self.token()})
+            r = self.call("POST", f"{graph()}/{ref}/comments", data={"message": text, "access_token": self.token()}, commit=True)
             return self.body(r)["id"]
         if p == "instagram":
-            r = self.call("POST", f"{graph()}/{ref}/replies", data={"message": text, "access_token": self.token()})
+            r = self.call("POST", f"{graph()}/{ref}/replies", data={"message": text, "access_token": self.token()}, commit=True)
             return self.body(r)["id"]
         if not ref.startswith("accounts/") or "/reviews/" not in ref:
             raise ValueError("gbp: ref must be the review name, accounts/…/locations/…/reviews/…")
         self.call("PUT", f"https://mybusiness.googleapis.com/v4/{ref}/reply", json={"comment": text},
-                  headers=self.bearer(), fake={})
+                  headers=self.bearer(), fake={}, commit=True)
         return ref + "/reply"

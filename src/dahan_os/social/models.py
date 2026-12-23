@@ -25,6 +25,7 @@ class Post:
     overrides: dict[str, str] = field(default_factory=dict)  # per-target text
     campaign: str | None = None  # utm_campaign; links get utm_source per platform
     utm: bool = True
+    repeat: str | None = None  # set to post identical content again on purpose
 
 
 @dataclass
@@ -34,3 +35,4 @@ class Result:
     id: str | None = None
     error: str | None = None
     plan: list[str] = field(default_factory=list)  # requests made / to be made
+    unsure: bool = False  # failed during the publishing write: it may have gone out anyway

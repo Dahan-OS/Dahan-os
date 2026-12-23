@@ -3,6 +3,7 @@ log = "content/leads.jsonl"
 
 [business]
 name = "Prime Five Homes"
+domains = ["primefivehomes.com"]   # our own mailboxes: never treated as the lead
 signature = """Mayer Dahan
 Prime Five Homes
 primefivehomes.com"""

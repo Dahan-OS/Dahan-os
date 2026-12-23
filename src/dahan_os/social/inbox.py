@@ -54,15 +54,18 @@ def _ts(s: str) -> datetime:
 def fb_comments(name, acct, client, days) -> list[Item]:
     tok = _token(name, acct, client)
     b = _get(client, f"{graph()}/{acct['page_id']}/posts", {
-        "fields": "id,permalink_url,created_time,comments.limit(50){id,from,message,created_time,comment_count}",
+        "fields": "id,permalink_url,created_time,comments.limit(50){id,from,message,created_time,comments.limit(25){from}}",
         "since": str(int(_since(days).timestamp())), "limit": "25", "access_token": tok})
     out = []
     for p in b.get("data", []):
         for c in p.get("comments", {}).get("data", []):
             frm = c.get("from") or {}
+            if frm.get("id") == acct["page_id"]:
+                continue  # our own comment
+            ours = any((r.get("from") or {}).get("id") == acct["page_id"]
+                       for r in c.get("comments", {}).get("data", []))
             out.append(Item(name, "facebook", "comment", frm.get("name", "?"), c.get("message", ""),
-                            c["created_time"], answered=c.get("comment_count", 0) > 0 or frm.get("id") == acct["page_id"],
-                            link=p.get("permalink_url", ""), ref=c["id"]))
+                            c["created_time"], answered=ours, link=p.get("permalink_url", ""), ref=c["id"]))
     return out
 
 
@@ -72,16 +75,22 @@ def ig_comments(name, acct, client, days) -> list[Item]:
         "fields": "id,permalink,timestamp,comments.limit(50){id,username,text,timestamp,replies{username}}",
         "limit": "25", "access_token": tok})
     since, out = _since(days), []
-    me = acct.get("username")
+    me = acct.get("username") or _ig_username(acct, tok, client)
     for m in b.get("data", []):
         for c in m.get("comments", {}).get("data", []):
-            if _ts(c["timestamp"]) < since:
+            if _ts(c["timestamp"]) < since or c.get("username") == me:
                 continue
             replies = c.get("replies", {}).get("data", [])
-            answered = bool(replies) if not me else any(r.get("username") == me for r in replies)
+            answered = any(r.get("username") == me for r in replies)
             out.append(Item(name, "instagram", "comment", c.get("username", "?"), c.get("text", ""),
                             c["timestamp"], answered=answered, link=m.get("permalink", ""), ref=c["id"]))
     return out
+
+
+def _ig_username(acct: dict, tok: str, client: httpx.Client) -> str:
+    b = _get(client, f"{graph()}/{acct['ig_user_id']}", {"fields": "username", "access_token": tok})
+    acct["username"] = b.get("username", "")
+    return acct["username"]
 
 
 STARS = {"ONE": 1, "TWO": 2, "THREE": 3, "FOUR": 4, "FIVE": 5}

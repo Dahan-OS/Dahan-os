@@ -66,8 +66,13 @@ def save_secrets(values: dict[str, str], path: Path = SECRETS_FILE) -> None:
                 k, v = line.split("=", 1)
                 existing[k.strip()] = v.strip()
     existing.update(values)
-    path.write_text("".join(f"{k}={v}\n" for k, v in sorted(existing.items())))
-    path.chmod(stat.S_IRUSR | stat.S_IWUSR)
+    # create/replace with 0600 from the first byte (no world-readable window)
+    tmp = path.with_name(path.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, stat.S_IRUSR | stat.S_IWUSR)
+    with os.fdopen(fd, "w") as f:
+        f.write("".join(f"{k}={v}\n" for k, v in sorted(existing.items())))
+    os.chmod(tmp, stat.S_IRUSR | stat.S_IWUSR)
+    os.replace(tmp, path)
 
 
 # ---------- Meta ----------
@@ -121,7 +126,8 @@ def accounts_snippet(pages: list[dict]) -> tuple[str, dict[str, str]]:
         toml += [f"[{key}_fb]", 'platform = "facebook"', f'page_id = "{p["id"]}"', f'token_env = "{env}"', ""]
         if p["ig_id"]:
             toml += [f"[{key}_ig]  # @{p['ig_username']}", 'platform = "instagram"',
-                     f'ig_user_id = "{p["ig_id"]}"', f'token_env = "{env}"', ""]
+                     f'ig_user_id = "{p["ig_id"]}"', f'username = "{p["ig_username"]}"',
+                     f'token_env = "{env}"', ""]
     return "\n".join(toml), secrets_out
 
 

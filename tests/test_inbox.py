@@ -19,8 +19,11 @@ def handler(req):
     p = req.url.path
     if p.endswith("/P1/posts") and "comments.limit(50)" in req.url.params["fields"]:
         return httpx.Response(200, json={"data": [{"id": "p", "permalink_url": "https://fb/p", "comments": {"data": [
-            {"id": "c1", "from": {"id": "u", "name": "Ann"}, "message": "How much for an ADU?", "created_time": RECENT, "comment_count": 0},
-            {"id": "c2", "from": {"id": "u2", "name": "Bo"}, "message": "Nice", "created_time": RECENT, "comment_count": 1}]}}]})
+            {"id": "c1", "from": {"id": "u", "name": "Ann"}, "message": "How much for an ADU?", "created_time": RECENT,
+             "comments": {"data": [{"from": {"id": "someone"}}]}},
+            {"id": "c2", "from": {"id": "u2", "name": "Bo"}, "message": "Nice", "created_time": RECENT,
+             "comments": {"data": [{"from": {"id": "P1"}}]}},
+            {"id": "c3", "from": {"id": "P1", "name": "Prime Five"}, "message": "ours", "created_time": RECENT}]}}]})
     if p.endswith("/P1/posts"):
         return httpx.Response(200, json={"data": [{"id": "p", "message": "Framing up", "created_time": RECENT,
             "reactions": {"summary": {"total_count": 12}}, "comments": {"summary": {"total_count": 3}}, "shares": {"count": 2}}]})

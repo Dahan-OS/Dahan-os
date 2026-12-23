@@ -10,10 +10,12 @@ import base64
 import email
 import email.policy
 import hashlib
+import html
 import json
 import os
 import re
 import sys
+import threading
 import tomllib
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -49,17 +51,23 @@ class Lead:
 
 # ---------- parsing ----------
 
-FIELD_HINTS = [  # (lead attr, substrings of a normalized form key) - first match wins
+FIELD_HINTS = [  # (lead attr, hints) - first match wins; short hints must be whole words
     ("email", ["email", "e_mail"]),
-    ("phone", ["phone", "mobile", "cell", "tel"]),
-    ("first", ["first_name", "firstname", "fname"]),
-    ("last", ["last_name", "lastname", "lname", "surname"]),
-    ("name", ["name", "full_name"]),
+    ("phone", ["phone", "mobile", "cell", "tel", "telephone"]),
+    ("first", ["first_name", "firstname", "fname", "first"]),
+    ("last", ["last_name", "lastname", "lname", "surname", "last"]),
+    ("name", ["name", "full_name", "fullname"]),
     ("budget", ["budget", "price_range", "investment"]),
-    ("timeline", ["timeline", "timeframe", "start", "when"]),
-    ("location", ["address", "city", "zip", "location", "property", "neighborhood"]),
-    ("message", ["message", "project", "details", "description", "comments", "notes", "inquiry", "tell_us"]),
+    ("timeline", ["timeline", "timeframe", "start", "when", "start_date"]),
+    ("location", ["address", "city", "zip", "zipcode", "postal", "location", "neighborhood", "property_address"]),
+    ("message", ["message", "project", "details", "description", "comments", "comment", "notes",
+                 "inquiry", "tell_us", "question", "questions", "scope"]),
 ]
+# keys that look like a hint but are about something else
+IGNORE_TOKENS = {"company", "business", "organization", "org", "ip", "agent", "form", "page", "url",
+                 "referrer", "subject", "type", "updates", "newsletter", "subscribe", "consent",
+                 "opt", "submitted", "id", "site", "utm"}
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 
 def _norm_key(k: str) -> str:
@@ -79,54 +87,111 @@ def _flatten(d: dict, prefix: str = "") -> dict[str, str]:
     return out
 
 
+def _unwrap(fields: dict) -> dict:
+    """Webflow/Zapier wrap submissions: {"payload": {"name": "Contact Form", "data": {...}}}."""
+    for wrapper in ("payload", "submission", "body"):
+        if isinstance(fields.get(wrapper), dict):
+            fields = fields[wrapper]
+    for inner in ("data", "fields", "answers"):
+        if isinstance(fields.get(inner), dict):
+            return fields[inner]
+    return fields
+
+
+def field_attr(key: str) -> str | None:
+    nk = _norm_key(key)
+    toks = nk.split("_")
+    if IGNORE_TOKENS & set(toks) and not ({"email", "phone"} & set(toks) and not {"updates", "newsletter", "subscribe", "opt", "consent"} & set(toks)):
+        return None
+    for attr, hints in FIELD_HINTS:
+        if any(h in toks or ("_" in h and h in nk) or (len(h) >= 6 and h in nk) for h in hints):
+            return attr
+    return None
+
+
 def from_fields(fields: dict, source: str = "web") -> Lead:
-    flat = _flatten(fields)
+    flat = _flatten(_unwrap(fields))
     got: dict[str, list[str]] = {}
     for k, v in flat.items():
-        nk = _norm_key(k)
-        toks = nk.split("_")
-        for attr, hints in FIELD_HINTS:
-            # short hints must be whole words ("tel" is not "tell_us"); long ones may be substrings
-            if any(h in toks or (len(h) >= 5 and h in nk) for h in hints):
-                if v.strip():
-                    got.setdefault(attr, []).append(v.strip())
-                break
-    name = " ".join(got.get("first", []) + got.get("last", [])) or " ".join(dict.fromkeys(got.get("name", [])))
-    lead = Lead(name=name, email=(got.get("email") or [""])[0], phone=(got.get("phone") or [""])[0],
-                message="\n".join(got.get("message", [])), location=", ".join(got.get("location", [])),
+        attr = field_attr(k)
+        if attr and v.strip():
+            got.setdefault(attr, []).append(v.strip())
+    emails = [e for e in got.get("email", []) if EMAIL_RE.match(e)]
+    first = (got.get("first") or got.get("name") or [""])[0]
+    last = (got.get("last") or [""])[0]
+    if first and last and last.lower() not in first.lower():
+        name = f"{first} {last}"
+    else:
+        name = first or last
+    lead = Lead(name=name, email=emails[0] if emails else "", phone=(got.get("phone") or [""])[0],
+                message="\n".join(got.get("message", [])), location=", ".join(dict.fromkeys(got.get("location", []))),
                 timeline=" ".join(got.get("timeline", [])), source=source)
     if got.get("budget"):
         lead.budget = parse_budget(" ".join(got["budget"]))
     return lead
 
 
-LABEL_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z /()?'-]{1,40})\s*[:\-]\s+(.+?)\s*$")
+LABEL_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z /()?'-]{0,40}?)\s*:\s*(.*?)\s*$")
+FOOTER = re.compile(r"^\s*(\(?sent (via|from)|--\s*$|this (e-?mail|message) was|unsubscribe|powered by)", re.I)
+FORM_SENDERS = re.compile(r"no-?reply|do-?not-?reply|notifications?@|form|mailer|wordpress|squarespace|wix|webflow|jotform|typeform|hubspot|zapier", re.I)
 
 
-def from_email(raw: bytes) -> Lead:
+def _html_to_text(html_body: str) -> str:
+    t = re.sub(r"(?is)<(style|script|head)\b.*?</\1>", " ", html_body)
+    t = re.sub(r"(?i)<br\s*/?>|</p>|</tr>|</div>|</li>|</h\d>", "\n", t)
+    t = re.sub(r"(?i)</t[dh]>", " ", t)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = html.unescape(t).replace("\xa0", " ")
+    return "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in t.splitlines())
+
+
+def parse_labeled(body: str) -> tuple[dict, list[str]]:
+    """'Label: value' blocks; lines that follow a label belong to it until the next label."""
+    fields: dict[str, str] = {}
+    rest: list[str] = []
+    current = None
+    for line in body.splitlines():
+        if FOOTER.match(line):
+            break
+        m = LABEL_LINE.match(line)
+        if m and field_attr(m.group(1)) and len(fields) < 40:
+            current = m.group(1)
+            fields[current] = m.group(2)
+            continue
+        if not line.strip():
+            if current and fields[current]:
+                fields[current] += "\n"
+            continue
+        if current:
+            fields[current] = (fields[current] + "\n" + line.strip()).strip() if fields[current] else line.strip()
+        else:
+            rest.append(line.strip())
+    return {k: re.sub(r"\n{2,}", "\n", v).strip() for k, v in fields.items()}, rest
+
+
+def from_email(raw: bytes, own_domains: tuple[str, ...] = ()) -> Lead:
     msg = email.message_from_bytes(raw, policy=email.policy.default)
     body_part = msg.get_body(preferencelist=("plain", "html"))
     body = body_part.get_content() if body_part else ""
     if body_part and body_part.get_content_type() == "text/html":
-        body = re.sub(r"<br\s*/?>|</p>|</tr>|</div>", "\n", body, flags=re.I)
-        body = re.sub(r"<[^>]+>", " ", body)
-    fields, rest = {}, []
-    for line in body.splitlines():
-        m = LABEL_LINE.match(line)
-        if m and len(fields) < 30:
-            fields[m.group(1)] = m.group(2)
-        elif line.strip():
-            rest.append(line.strip())
+        body = _html_to_text(body)
+    fields, rest = parse_labeled(body)
     lead = from_fields(fields, source="email")
     if not lead.message:
         lead.message = "\n".join(rest)[:4000]
-    # a form notification's From is the website; prefer Reply-To, then a body email
-    reply_to = email.utils.parseaddr(msg.get("Reply-To", ""))
-    sender = email.utils.parseaddr(msg.get("From", ""))
-    if not lead.email:
-        lead.email = reply_to[1] or sender[1]
-    if not lead.name:
-        lead.name = reply_to[0] or sender[0]
+    # Who is the lead? Reply-To if set; From only if it's a person, not the website,
+    # a form service, or our own mailbox (a forwarded notification).
+    def usable(addr: str) -> bool:
+        dom = addr.rsplit("@", 1)[-1].lower()
+        return bool(EMAIL_RE.match(addr)) and not FORM_SENDERS.search(addr) and dom not in own_domains
+    for header in ("Reply-To", "From"):
+        nm, addr = email.utils.parseaddr(msg.get(header, ""))
+        if addr and usable(addr):
+            if not lead.email:
+                lead.email = addr
+            if not lead.name and nm and not FORM_SENDERS.search(nm):
+                lead.name = nm
+            break
     if msg.get("Date"):
         try:
             lead.received_at = email.utils.parsedate_to_datetime(msg["Date"]).isoformat()
@@ -138,24 +203,57 @@ def from_email(raw: bytes) -> Lead:
 # ---------- normalize / classify / score ----------
 
 def norm_phone(p: str) -> str:
-    d = re.sub(r"\D", "", p)
+    """E.164 for US numbers; extensions kept as ;ext=; anything else kept as typed digits."""
+    m = re.match(r"^(.*?)(?:\s*(?:ext\.?|extension|x|#)\s*(\d{1,6}))?\s*$", p.strip(), re.I)
+    main, ext = (m.group(1), m.group(2)) if m else (p, None)
+    d = re.sub(r"\D", "", main)
     if len(d) == 11 and d.startswith("1"):
         d = d[1:]
-    return f"+1{d}" if len(d) == 10 else (f"+{d}" if len(d) > 10 else "")
+    if len(d) == 10:
+        return f"+1{d}" + (f";ext={ext}" if ext else "")
+    if p.strip().startswith("+") and 8 <= len(d) <= 15:
+        return f"+{d}"
+    return d if len(d) >= 7 else ""
+
+
+AMOUNT = re.compile(r"(\$)?\s*(\d+(?:[.,]\d+)*)\s*(k|mm|m|million|thousand)?\b", re.I)
+NOT_MONEY_AFTER = re.compile(r"^\s*(x\b|by\b|sq|square|ft|feet|foot|sf\b|meter|metre|m2|acre|bed|bath|stor|unit|year|yr|month|week|day|min|hour|%)", re.I)
+
+
+def _num(s: str) -> float | None:
+    s = s.strip()
+    if s.count(",") and s.count("."):          # 1,250.50
+        s = s.replace(",", "")
+    elif s.count(",") == 1 and len(s.split(",")[1]) != 3:  # 1,5 (decimal comma)
+        s = s.replace(",", ".")
+    elif s.count(".") > 1 or (s.count(".") == 1 and len(s.split(".")[1]) == 3 and s.count(",") == 0 and len(s) > 5):
+        s = s.replace(".", "")                 # 1.000.000
+    else:
+        s = s.replace(",", "")
+    try:
+        return float(s)
+    except ValueError:
+        return None
 
 
 def parse_budget(text: str, strict: bool = False) -> int | None:
-    """Dollar amount in text; the larger end of a range. strict: needs $ or k/m (free text)."""
+    """Dollar amount in text; the larger end of a range.
+    strict (free text): needs a $ or a k/million word, and not a measurement ("3m x 4m", "2k sq ft")."""
     vals = []
-    for dollar, num, unit in re.findall(r"(\$)?\s*(\d+(?:[.,]\d+)*)\s*(k|m|mm|million|thousand)?\b", text.lower()):
-        if strict and not (dollar or unit):
+    for m in AMOUNT.finditer(text):
+        dollar, num, unit = m.group(1), m.group(2), (m.group(3) or "").lower()
+        if NOT_MONEY_AFTER.match(text[m.end():m.end() + 12]):
             continue
-        n = float(num.replace(",", "")) if num.count(",") or "." not in num else float(num)
+        if strict and not (dollar or unit in ("k", "million", "thousand", "mm")):
+            continue
+        n = _num(num)
+        if n is None:
+            continue
         if unit in ("k", "thousand"):
             n *= 1_000
         elif unit in ("m", "mm", "million"):
             n *= 1_000_000
-        if n >= 1_000:
+        if 1_000 <= n < 1e10:
             vals.append(int(n))
     return max(vals) if vals else None
 
@@ -176,6 +274,8 @@ SERVICE_AREA = r"los angeles|\bla\b|beverly hills|west hollywood|weho|santa moni
 
 def classify(lead: Lead) -> Lead:
     lead.email = lead.email.strip().lower()
+    if lead.email and not EMAIL_RE.match(lead.email):
+        lead.email = ""
     lead.phone = norm_phone(lead.phone) if lead.phone else ""
     lead.name = " ".join(lead.name.split()).title() if lead.name.isupper() or lead.name.islower() else " ".join(lead.name.split())
     text = f"{lead.message} {lead.timeline} {lead.location}".lower()
@@ -265,13 +365,17 @@ DEFAULT_PROPS = {"title": "Name", "email": "Email", "phone": "Phone", "type": "P
                  "message": "Message", "received": "Received", "location": "Location"}
 
 
+def _select(v: str) -> dict:
+    return {"name": (v.replace(",", " ").strip() or "unknown")[:100]}
+
+
 def notion_properties(lead: Lead, props: dict) -> dict:
     p = {**DEFAULT_PROPS, **props}
     out = {
         p["title"]: {"title": [{"text": {"content": lead.name or lead.email or "Unknown"}}]},
-        p["type"]: {"select": {"name": lead.project_type.replace("_", " ")}},
+        p["type"]: {"select": _select(lead.project_type.replace("_", " "))},
         p["score"]: {"number": lead.score},
-        p["source"]: {"select": {"name": lead.source}},
+        p["source"]: {"select": _select(lead.source)},
         p["status"]: {"select": {"name": "Spam" if lead.spam else "New"}},
         p["message"]: {"rich_text": [{"text": {"content": lead.message[:1900]}}]},
         p["received"]: {"date": {"start": lead.received_at}},
@@ -300,14 +404,20 @@ class Intake:
         self.client = client or httpx.Client(timeout=30)
         self.live = live
 
+    _lock = threading.Lock()  # the webhook is threaded: serialize dedupe-then-create
+
     def process(self, lead: Lead) -> tuple[Lead, list[Step]]:
-        lead = classify(lead)
-        steps = [self._log(lead)]
-        if "notion" in self.cfg:
-            steps.append(self._notion(lead))
-        if "gmail" in self.cfg and not lead.spam and lead.email:
-            steps.append(self._gmail(lead))
-        return lead, steps
+        with self._lock:
+            lead = classify(lead)
+            steps = [self._log(lead)]
+            repeat = False
+            if "notion" in self.cfg:
+                st = self._notion(lead)
+                repeat = st.ok and st.detail.startswith("already in Notion")
+                steps.append(st)
+            if "gmail" in self.cfg and not lead.spam and lead.email and not repeat:
+                steps.append(self._gmail(lead))
+            return lead, steps
 
     def _log(self, lead: Lead) -> Step:
         path = Path(self.cfg.get("log", "content/leads.jsonl"))
@@ -354,14 +464,14 @@ class Intake:
         rt = os.environ.get(g.get("refresh_token_env", "GOOGLE_REFRESH_GMAIL"))
         if not (cid and sec and rt):
             return Step("gmail", False, "set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and the Gmail refresh token")
-        msg = EmailMessage()
-        msg["To"] = lead.email
-        if g.get("from"):
-            msg["From"] = g["from"]
-        msg["Subject"] = subject
-        msg.set_content(body)
-        raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
         try:
+            msg = EmailMessage()
+            msg["To"] = lead.email
+            if g.get("from"):
+                msg["From"] = g["from"]
+            msg["Subject"] = subject
+            msg.set_content(body)
+            raw = base64.urlsafe_b64encode(msg.as_bytes()).decode()
             tok, _ = google_refresh(self.client, cid, sec, rt)
             r = self.client.post("https://gmail.googleapis.com/gmail/v1/users/me/drafts",
                                  headers={"Authorization": f"Bearer {tok}"}, json={"message": {"raw": raw}})
@@ -378,11 +488,15 @@ def load_config(path: str) -> dict:
     return tomllib.loads(p.read_text()) if p.exists() else {}
 
 
-def parse_source(data: bytes, fmt: str = "auto") -> Lead:
+def own_domains(cfg: dict) -> tuple[str, ...]:
+    return tuple(d.lower() for d in cfg.get("business", {}).get("domains", []))
+
+
+def parse_source(data: bytes, fmt: str = "auto", cfg: dict | None = None) -> Lead:
     if fmt == "json" or (fmt == "auto" and data.lstrip()[:1] in (b"{", b"[")):
         d = json.loads(data)
         return from_fields(d[0] if isinstance(d, list) else d)
-    return from_email(data)
+    return from_email(data, own_domains(cfg or {}))
 
 
 def summary(lead: Lead, steps: list[Step]) -> str:
@@ -395,8 +509,8 @@ def summary(lead: Lead, steps: list[Step]) -> str:
 
 def run_lead_cli(a) -> int:
     data = sys.stdin.buffer.read() if a.source == "-" else Path(a.source).read_bytes()
-    lead = parse_source(data, a.format)
     cfg = load_config(a.config)
+    lead = parse_source(data, a.format, cfg)
     lead, steps = Intake(cfg, live=a.live).process(lead)
     print(("[LIVE] " if a.live else "[DRY RUN] ") + summary(lead, steps))
     if not a.live and not lead.spam and lead.email:

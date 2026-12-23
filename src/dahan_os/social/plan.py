@@ -16,6 +16,7 @@ Brief (TOML):
 """
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from datetime import date, datetime, time, timedelta
@@ -27,7 +28,8 @@ VIDEO_EXT = (".mp4", ".mov", ".m4v")
 
 
 def _q(s: str) -> str:
-    return '"""' + s.replace('"""', '\\"""') + '"""' if "\n" in s or '"' in s else f'"{s}"'
+    """A TOML basic string. JSON string escapes are a subset of TOML's."""
+    return json.dumps(s, ensure_ascii=False)
 
 
 def slots(start: date, times: list[str], tz: ZoneInfo, days: list[str]):
@@ -56,22 +58,26 @@ def build(brief: dict) -> list[tuple[str, str]]:
         media = p.get("media", [])
         targets = [t for t in p.get("targets", brief["targets"])
                    if not (t.endswith("_ig") and not media)]  # IG needs media
-        lines = [f"# {brief.get('project', '')} {i}/{len(brief['posts'])}",
-                 f"targets = {targets!r}".replace("'", '"'),
+        lines = [f"# {' '.join(str(brief.get('project', '')).split())} {i}/{len(brief['posts'])}",
+                 f"targets = {json.dumps(targets)}",
                  f"text = {_q(p['text'].strip())}",
                  f'publish_at = "{when.isoformat()}"']
         if brief.get("link") or p.get("link"):
-            lines.append(f'link = "{p.get("link", brief.get("link"))}"')
+            lines.append(f"link = {_q(p.get('link', brief.get('link')))}")
         if brief.get("campaign"):
-            lines.append(f'campaign = "{brief["campaign"]}"')
+            lines.append(f"campaign = {_q(brief['campaign'])}")
         if p.get("title"):
             lines.append(f"title = {_q(p['title'])}")
         ig = [t for t in targets if t.endswith("_ig")]
         for m in media:
-            lines += ["", "[[media]]", f'kind = "{kind_of(m)}"', f'url = "{m}"']
+            lines += ["", "[[media]]", f'kind = "{kind_of(m)}"', f"url = {_q(m)}"]
         if ig and tags:
-            lines += ["", "[overrides]"] + [f"{t} = {_q(p['text'].strip() + chr(10) + chr(10) + tags)}" for t in ig]
-        out.append((f"{when:%Y%m%d-%H%M}-{slug}-{i:02d}.toml", "\n".join(lines) + "\n"))
+            lines += ["", "[overrides]"] + [f"{json.dumps(t)} = {_q(p['text'].strip() + chr(10) + chr(10) + tags)}" for t in ig]
+        body = "\n".join(lines) + "\n"
+        parsed = tomllib.loads(body)  # never write a file the queue can't read
+        if parsed["text"] != p["text"].strip():
+            raise ValueError(f"post {i}: text did not survive TOML round-trip")
+        out.append((f"{when:%Y%m%d-%H%M}-{slug}-{i:02d}.toml", body))
     return out
 
 
@@ -80,7 +86,7 @@ def write(brief_path: str, out_dir: str, overwrite: bool = False) -> list[Path]:
     folder = Path(out_dir)
     folder.mkdir(parents=True, exist_ok=True)
     written = []
-    for name, body in build(brief):
+    for name, body in build(brief):  # build() validates everything before any file is written
         f = folder / name
         if f.exists() and not overwrite:
             continue

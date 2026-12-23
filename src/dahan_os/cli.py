@@ -27,12 +27,14 @@ def load_post(path: str) -> Post:
     when = d.get("publish_at")
     if isinstance(when, str):
         when = datetime.fromisoformat(when)
+    if when is not None and not isinstance(when, datetime):
+        raise SystemExit(f"{path}: publish_at needs a date and time, e.g. 2027-01-05T09:00:00-08:00")
     if when is not None and when.tzinfo is None:
         raise SystemExit(f"{path}: publish_at needs a UTC offset, e.g. 2027-01-05T09:00:00-08:00")
-    return Post(text=d["text"].strip(), targets=d["targets"],
+    return Post(text=d["text"].strip(), targets=list(dict.fromkeys(d["targets"])),
                 media=[Media(**m) for m in d.get("media", [])], link=d.get("link"),
                 title=d.get("title"), publish_at=when, overrides=d.get("overrides", {}),
-                campaign=d.get("campaign"), utm=d.get("utm", True))
+                campaign=d.get("campaign"), utm=d.get("utm", True), repeat=d.get("repeat"))
 
 
 def need(env: str, prompt: str | None = None) -> str:
@@ -67,16 +69,41 @@ def cmd_post(a) -> int:
         return 2
 
 
+def parse_now(v: str | None) -> datetime:
+    if not v:
+        return datetime.now(timezone.utc)
+    d = datetime.fromisoformat(v)
+    if d.tzinfo is None:
+        raise SystemExit("--now needs a UTC offset, e.g. 2027-01-05T09:00:00-08:00")
+    return d
+
+
 def cmd_queue(a) -> int:
-    now = datetime.fromisoformat(a.now) if a.now else datetime.now(timezone.utc)
-    q = Queue(a.dir, load_post)
+    from .social.queue import QueueBusy
+    now = parse_now(a.now)
+    q = Queue(a.dir, load_post, max_late_hours=a.max_late)
     if a.action == "list":
         for it in q.items(now):
             due = it.due.isoformat() if it.due else "now"
-            print(f"{it.status:8} {due:25} {it.file:30} {it.target:20} {it.detail}")
+            print(f"{it.status:8} {due:25} {it.file:34} {it.target:20} {it.detail}")
+        return 0
+    if a.action == "resolve":
+        if not (a.file and a.target):
+            raise SystemExit("queue resolve needs --file and --target, plus --posted ID or --retry")
+        print(q.resolve(a.file, a.target, posted_id=a.posted, retry=a.retry))
         return 0
     pub = Publisher(load_accounts(a.accounts), dry_run=not a.live)
-    return print_results(q.run(pub, now), a.live, show_plan=not a.live)
+    try:
+        results = q.run(pub, now, include_stale=a.include_stale)
+    except QueueBusy as e:
+        print(e)
+        return 0
+    code = print_results(results, a.live, show_plan=not a.live)
+    unsure = [r.target for r in results if r.unsure]
+    if unsure:
+        print(f"\nCHECK {', '.join(unsure)}: the platform may have published despite the error. "
+              "Look at the account, then: dahan-os queue resolve --file F --target T --posted ID | --retry")
+    return code
 
 
 def cmd_auth(a) -> int:
@@ -184,11 +211,17 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_post)
 
     q = sub.add_parser("queue", help="publish due posts from a folder (safe on cron)")
-    q.add_argument("action", choices=["list", "run"])
+    q.add_argument("action", choices=["list", "run", "resolve"])
     q.add_argument("--dir", default="content/queue")
     q.add_argument("--accounts", default="accounts.toml")
     q.add_argument("--live", action="store_true")
     q.add_argument("--now", help="pretend it's this time (ISO 8601 with offset)")
+    q.add_argument("--max-late", type=float, default=24, help="skip posts more than this many hours overdue")
+    q.add_argument("--include-stale", action="store_true")
+    q.add_argument("--file")
+    q.add_argument("--target")
+    q.add_argument("--posted", help="resolve: the platform id it was published under")
+    q.add_argument("--retry", action="store_true", help="resolve: it did not go out; try again")
     q.set_defaults(fn=cmd_queue)
 
     au = sub.add_parser("auth", help="get and check tokens")

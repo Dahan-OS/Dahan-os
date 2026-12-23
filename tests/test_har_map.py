@@ -30,3 +30,23 @@ def test_groups_templates_and_strips_values():
     media = next(e for e in eps if e["path"].endswith("/media"))
     assert media["body"] == ["caption", "image_url"] and media["status"] == [400]
     assert "SECRET" not in har_map.markdown(eps)
+
+
+def test_no_values_leak():
+    secrets = ["eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2ln", "jane.doe@example.com", "sk_live_abc123",
+               "hunter2", "c2VjcmV0dG9rZW4", "bob@x.io"]
+    har = {"log": {"entries": [
+        entry("GET", "https://user:hunter2@api.test/v2/users/jane.doe@example.com/keys/sk_live_abc123?c2VjcmV0dG9rZW4"),
+        entry("POST", "https://api.test/v2/tokens/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2ln", 200,
+              {"mimeType": "application/json", "text": '{"bob@x.io": 1, "scope": "read"}'}),
+        entry("POST", "https://api.test/v2/raw", 200,
+              {"mimeType": "application/x-www-form-urlencoded", "text": "c2VjcmV0dG9rZW4"}),
+    ]}}
+    eps = har_map.build(har)
+    out = har_map.markdown(eps) + str(eps)
+    for s in secrets:
+        assert s not in out, s
+    paths = {e["path"] for e in eps}
+    assert "/v2/users/{id}/keys/{id}" in paths and "/v2/tokens/{id}" in paths
+    tok = next(e for e in eps if e["path"] == "/v2/tokens/{id}")
+    assert tok["body"] == ["<key>", "scope"]

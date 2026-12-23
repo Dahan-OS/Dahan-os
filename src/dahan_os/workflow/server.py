@@ -35,9 +35,15 @@ def make_handler(intake: Intake, secret: str):
         def do_POST(self):  # noqa: N802
             if self.path != "/lead":
                 return self._send(404, {"error": "not found"})
-            if not hmac.compare_digest(self.headers.get("X-Dahan-Secret", ""), secret):
+            given = self.headers.get("X-Dahan-Secret", "").encode("utf-8", "replace")
+            if not hmac.compare_digest(given, secret.encode()):
                 return self._send(401, {"error": "bad secret"})
-            n = int(self.headers.get("Content-Length") or 0)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return self._send(400, {"error": "bad Content-Length"})
+            if n < 0:
+                return self._send(400, {"error": "bad Content-Length"})
             if n > MAX_BODY:
                 return self._send(413, {"error": "too large"})
             raw = self.rfile.read(n)
@@ -49,7 +55,10 @@ def make_handler(intake: Intake, secret: str):
                     raise ValueError("expected an object")
             except ValueError as e:
                 return self._send(400, {"error": f"bad body: {e}"})
-            lead, steps = intake.process(from_fields(fields, source=fields.get("source", "web")))
+            try:
+                lead, steps = intake.process(from_fields(fields, source=str(fields.get("source", "web"))))
+            except Exception as e:  # always answer, so the sender doesn't retry blindly
+                return self._send(500, {"error": f"processing failed: {type(e).__name__}"})
             self._send(202, {"score": lead.score, "spam": lead.spam, "type": lead.project_type,
                              "steps": [s.__dict__ for s in steps]})
 

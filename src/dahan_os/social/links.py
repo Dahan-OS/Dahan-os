@@ -38,5 +38,9 @@ def tag(url: str | None, platform: str, campaign: str | None = None) -> str | No
 
 
 def tag_text(text: str, link: str | None, tagged: str | None) -> str:
-    """Swap the plain link for the tagged one where it appears in the caption."""
-    return text.replace(link, tagged) if link and tagged and link in text else text
+    """Swap the plain link for the tagged one where it appears whole in the caption
+    (not where it is the start of a longer URL)."""
+    if not (link and tagged) or link == tagged:
+        return text
+    pat = re.escape(link.rstrip("/")) + r"/?(?=$|[\s)\]>,!;\"']|[.?](?:\s|$))"
+    return re.sub(pat, lambda m: tagged, text)

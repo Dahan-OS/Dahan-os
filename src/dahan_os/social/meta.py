@@ -30,12 +30,12 @@ class FacebookPage(Adapter):
         if videos:
             r = self.call("POST", f"{graph('graph-video.facebook.com')}/{page}/videos",
                           data={"file_url": videos[0].url, "description": text,
-                                "access_token": token, **sched})
+                                "access_token": token, **sched}, commit=True)
             return self.body(r)["id"]
         if len(images) == 1:
             r = self.call("POST", f"{graph()}/{page}/photos",
                           data={"url": images[0].url, "message": text,
-                                "access_token": token, **sched})
+                                "access_token": token, **sched}, commit=True)
             b = self.body(r)
             return b.get("post_id", b["id"])
         data = {"message": text, "access_token": token, **sched}
@@ -43,10 +43,11 @@ class FacebookPage(Adapter):
             data["link"] = post.link
         # multi-photo: upload each unpublished, then attach to one feed post
         for i, m in enumerate(images):
+            extra = {"temporary": "true"} if sched else {}  # required for scheduled multi-photo
             r = self.call("POST", f"{graph()}/{page}/photos",
-                          data={"url": m.url, "published": "false", "access_token": token})
+                          data={"url": m.url, "published": "false", "access_token": token, **extra})
             data[f"attached_media[{i}]"] = '{"media_fbid":"%s"}' % self.body(r)["id"]
-        r = self.call("POST", f"{graph()}/{page}/feed", data=data)
+        r = self.call("POST", f"{graph()}/{page}/feed", data=data, commit=True)
         return self.body(r)["id"]
 
 
@@ -99,5 +100,5 @@ class Instagram(Adapter):
                                               "children": ",".join(kids), "caption": text})
         self._wait(cid, token)
         r = self.call("POST", f"{graph()}/{ig}/media_publish",
-                      data={"creation_id": cid, "access_token": token})
+                      data={"creation_id": cid, "access_token": token}, commit=True)
         return self.body(r)["id"]
