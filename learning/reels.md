@@ -4,7 +4,7 @@ Reels sent in for ideas on growing the Dahan-OS ecosystem. Each entry has what t
 reel actually says (pulled from its transcript and caption), the tools it names
 (checked on GitHub), and what we would need to learn to use it.
 
-Nothing here is installed yet. Each item needs a decision first.
+See `repos.md` for what is switched on and what still needs a decision.
 
 ---
 
@@ -72,9 +72,17 @@ quick auto-clips (StoryCut/OpusClip).
 
 ---
 
+## 3. Nine open-source tools
+
+- Reel: https://www.instagram.com/reel/DezCrecDDSm/ (@think_macro_)
+- The list came from a screenshot of the caption. Decisions for all nine are in
+  `repos.md`; how to use the three we applied is in `how-to-use-the-new-agents.md`.
+
+---
+
 ## Pattern to watch for
 
-Both reels are from the same creator and follow one format: "share this reel to
+The first two reels are from the same creator and follow one format: "share this reel to
 Claude Code and watch it build" plus "comment a word for my guide." The reel is
 the pitch, and the real setup is in the gated guide. We pull the tools and
 steps from the transcript ourselves, then check each repo before installing.
@@ -107,6 +115,10 @@ website animations.
 - It shallow-clones the repo to a temp folder and scans only what Claude Code
   would load (SKILL.md folders, plugin, hooks and agent folders), so it takes
   about 15 s for a small repo and about 2 min for HyperFrames.
+- **Fixed Dec 29:** the first version scanned at most 6 folders per repo and did
+  not say so. It now scans every agent folder and always reports how much of the
+  repo it covered. Tested with a clean repo (allowed) and SkillSpector's
+  malicious sample placed ninth of nine folders (blocked).
 - It blocks only on strong signals (malware signatures, remote code execution,
   obfuscation, typosquatting, secrets or files sent to the network, direct
   prompt injection). Noisy rules (HTML comments, `.env` mentions) become a

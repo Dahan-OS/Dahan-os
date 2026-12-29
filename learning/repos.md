@@ -2,10 +2,48 @@
 
 Picked for Prime Five Homes / Dahan Properties: estimating and proposals,
 real estate deals, social content and video. Each was checked on GitHub
-(real, active) and downloaded through the SkillSpector hook into `repos/`
-(gitignored). **Downloaded only. Nothing is installed or switched on yet.**
+(real, active) and downloaded into `repos/` (gitignored). Only the OpenSEO and
+Cal.com skills are switched on (Dec 29). Everything else is download only.
 
-## Downloaded (passed the scan)
+**Correction, Dec 29:** the first scan read at most 6 agent folders per repo, so
+"passed" was too strong. The scanner now reads every agent folder, and the
+results are below. Ordinary app code outside those folders is not scanned.
+
+## Rescan results (Dec 29 2026, every agent folder)
+
+| Repo | Agent folders | Block-level | Warnings | Read by hand |
+|---|---|---|---|---|
+| construction-agent-skills | 48 | 0 | 0 | |
+| social-ai-team | 10 | 0 | 0 | |
+| openseo | 9 | 0 | 0 | All 7 skills read: fine |
+| openwhispr | 7 | 0 | 0 | Both agent skills read: fine |
+| WeKnora | 4 | 0 | 0 | |
+| cal.diy | 4 | 0 | 3 | Cal.com skill: most of it read, the rest skimmed, links checked. Fine |
+| VoiceStudio | 5 | 0 | 1 | |
+| hyperframes | 27 | 0 | 166 | Not all read |
+| superpowers | 17 | 1 | 2 | Blocked item is a debugging code example: false alarm |
+| skills-for-architects | 72 | 4 | 5 | Two of the four read: scripts loading their own files. Rest not read |
+| marketingskills | 54 | 10 | 9 | Several read, looked like ordinary marketing text. Rest not read |
+| anthropic-skills | 21 | 15 | 17 | One read, harmless. Rest not read: review before installing |
+| chatwoot, openproject | none | n/a | n/a | App code only: NOT SCANNED |
+
+No live check for known-vulnerable dependencies ran on any repo.
+
+## The nine tools from the @think_macro_ reel
+
+| Tool | Decision | Why |
+|---|---|---|
+| OpenSEO | **On** (`local-seo` agent) | Rankings, keywords, map position. Pay per lookup. The reel gave no link; this repo is the best match by name |
+| Cal.com | **On** (`lead-booker` agent) | Booking site visits. Use the hosted service, not a self-run copy |
+| OpenWhispr | **On, by hand** (`jobsite-reporter` agent) | Talk-to-text on a computer. Direct link to Claude is a paid plan |
+| VoiceStudio | Later | Voice app that needs a Mac or graphics card |
+| OpenProject | Later | Needs its own server; Claude link is a paid add-on |
+| Chatwoot | Later | Shared inbox that needs its own server and database |
+| WeKnora | Skip | Heavy, and Notion and Drive already do this |
+| Open Higgsfield | Skip | No license, pay per video, uploads are public |
+| Cap | **Blocked, not downloaded** | Its docs contain a download-and-run command. It is Cap's own installer, so probably harmless. Mayer decides |
+
+## Downloaded Dec 19
 
 | Repo | ★ | Skills | What it's for |
 |---|---|---|---|
@@ -16,7 +54,7 @@ real estate deals, social content and video. Each was checked on GitHub
 | AlpacaLabsLLC/skills-for-architects | 502 | 69 | Architecture, real estate and space planning |
 | stevenflanagan1/social-ai-team | 292 | 10 | A social media "team" for small businesses: brand setup, calendar, captions |
 | heygen-com/hyperframes | 110K | — | Video editor (from the reel). Best on a computer or in the browser Studio |
-| NVIDIA/SkillSpector | 30K | — | The safety scanner (installed) |
+| NVIDIA/SkillSpector | 30K | — | The safety scanner (installed in the Dec 19 cloud container only) |
 
 ## Blocked by the scanner (waiting on a decision)
 

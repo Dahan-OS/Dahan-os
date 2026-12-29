@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 # Strong signals: block on HIGH/CRITICAL.
 BLOCK_RULES = re.compile(
@@ -34,7 +35,7 @@ BLOCK_RULES = re.compile(
 WARN_RULES = re.compile(r"^(P2|P4|P6|P7|P8|P9|PE3|E1|E3|SC10|TP4|BH1|BH4|RA2)$")
 SEVERE = {"HIGH", "CRITICAL"}
 TOTAL_BUDGET = 270  # seconds; the hook timeout in settings.json is 300
-MAX_TARGETS = 6
+WORKERS = 6
 
 
 def targets(command: str):
@@ -52,15 +53,27 @@ def targets(command: str):
 
 
 def scan_targets(root: str):
-    """Folders Claude Code would load from this repo."""
+    """Every folder Claude Code would load from this repo, with no cap.
+
+    `hooks`, `agents` and `commands` only count at the repo root or beside a
+    `.claude-plugin` folder. Elsewhere those names are ordinary app code.
+    """
     picks = []
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", "dist", "build")]
+        dirnames[:] = sorted(d for d in dirnames if d not in (".git", "node_modules", "dist", "build"))
         name = os.path.basename(dirpath)
-        if "SKILL.md" in filenames or name in (".claude-plugin", "hooks", ".claude", "agents", "commands"):
-            if not any(dirpath.startswith(p + os.sep) for p in picks):
-                picks.append(dirpath)
-    return picks[:MAX_TARGETS] or [root]
+        parent = os.path.dirname(dirpath)
+        is_plugin_part = name in ("hooks", "agents", "commands") and (
+            parent == root or os.path.isdir(os.path.join(parent, ".claude-plugin")))
+        # A SKILL.md at the root means the whole repo is one skill.
+        if "SKILL.md" in filenames or name in (".claude-plugin", ".claude") or is_plugin_part:
+            picks.append(dirpath)
+            dirnames[:] = []
+    return picks or [root]
+
+
+def count_files(path):
+    return sum(len(f) for r, _, f in os.walk(path) if ".git" not in r.split(os.sep))
 
 
 def run_scan(exe, path, timeout):
@@ -101,25 +114,40 @@ def main():
         try:
             subprocess.run(["git", "clone", "-q", "--depth", "1", url, tmp + "/r"],
                            capture_output=True, timeout=120, check=True)
-            for path in scan_targets(tmp + "/r"):
+            root = tmp + "/r"
+            paths = scan_targets(root)
+            done, failed = [], []
+
+            def one(path):
                 left = deadline - time.time()
-                if left < 15:
-                    notes.append(f"{url}: ran out of time before scanning everything")
-                    break
-                rel = os.path.relpath(path, tmp + "/r")
-                try:
-                    report = run_scan(exe, path, left)
-                except Exception as e:
-                    notes.append(f"{url} ({rel}): scan failed: {e}")
-                    continue
-                for i in report.get("issues", []):
-                    if i.get("severity") not in SEVERE:
+                if left < 5:
+                    raise TimeoutError("out of time")
+                return run_scan(exe, path, left)
+
+            with ThreadPoolExecutor(WORKERS) as pool:
+                jobs = [(p, pool.submit(one, p)) for p in paths]
+                for path, job in jobs:
+                    rel = os.path.relpath(path, root)
+                    try:
+                        report = job.result()
+                    except Exception as e:
+                        failed.append(f"{rel} ({type(e).__name__})")
                         continue
-                    rid = i.get("id", "")
-                    if BLOCK_RULES.match(rid):
-                        blocks.append(fmt(i, rel))
-                    elif WARN_RULES.match(rid):
-                        warns.append(fmt(i, rel))
+                    done.append(path)
+                    for i in report.get("issues", []):
+                        if i.get("severity") not in SEVERE:
+                            continue
+                        rid = i.get("id", "")
+                        if BLOCK_RULES.match(rid):
+                            blocks.append(fmt(i, rel))
+                        elif WARN_RULES.match(rid):
+                            warns.append(fmt(i, rel))
+            # Always state coverage, so a pass is never mistaken for a full review.
+            notes.append(f"{url}: scanned {len(done)} of {len(paths)} agent folders, "
+                         f"{sum(map(count_files, done))} of {count_files(root)} files in the repo. "
+                         "Files outside those folders were NOT scanned.")
+            if failed:
+                notes.append(f"{url}: NOT scanned: " + ", ".join(failed[:20]))
         except Exception as e:
             notes.append(f"{url}: could not download for scanning ({e})")
         finally:
@@ -137,7 +165,7 @@ def main():
         msg.append("SkillSpector notes:\n" + "\n".join(notes))
     if msg:
         print(json.dumps({
-            "systemMessage": "SkillSpector scanned the repo: nothing serious found.",
+            "systemMessage": "SkillSpector: nothing blocked. " + " ".join(notes)[:400],
             "hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "\n\n".join(msg)},
         }))
     return 0
