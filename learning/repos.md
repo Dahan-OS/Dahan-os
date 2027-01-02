@@ -43,6 +43,17 @@ No live check for known-vulnerable dependencies ran on any repo.
 | Open Higgsfield | Skip | No license, pay per video, uploads are public |
 | Cap | **Blocked, not downloaded** | Its docs contain a download-and-run command. It is Cap's own installer, so probably harmless. Mayer decides |
 
+## CLI-Anything (tested Jan 2 2027)
+
+HKUDS/CLI-Anything (77K stars, Apache-2.0): lets an agent run desktop programs by typed commands.
+
+- **Scanner:** blocked. Mayer approved a download for testing only. MacroCLI was left out because it records clicks and typing. The download is in the Jan 2 cloud container only, not in this repo.
+- **Tested:** the LibreOffice add-on only, in a throwaway folder. Its own 180 tests passed.
+- **Worked:** a simple proposal to PDF and Word, a plain sheet to Excel and CSV.
+- **Failed:** every spreadsheet formula came out as an error (five ways tried), and its commands can add a table but not fill it in.
+- **Decision:** do not use for estimates, budgets or proposals. The Word, Excel and PDF skills we already have cover this. Nothing was added to the agents.
+- No other add-on has been reviewed or run. `pip` and `cli-hub` installs are not checked by our scanner hook, so ask Mayer before any.
+
 ## Downloaded Dec 19
 
 | Repo | ★ | Skills | What it's for |
